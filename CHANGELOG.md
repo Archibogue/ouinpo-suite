@@ -2,6 +2,30 @@
 
 Toutes les modifications notables de OuInPo Suite sont documentées dans ce fichier.
 
+## [0.7.12-beta] - 2026-09-29
+
+### Modifié
+
+- PataDesk : retour aux dialogues scriptés. Questions, transmissions, réponses différées et confirmations fonctionnent sans fournisseur IA ; les élèves rédigent leurs messages.
+- Interface : file de tickets et panneaux Conversation, Échanges et actions, Ressources, Notes, Mon travail et Historique ; matrice et engagements consultables à la demande.
+- Qualification : menus liés catégorie/sous-catégorie, retrait du champ courant de service informatique et affectation Non attribué / Vous. Les transmissions scriptées restent identifiées et protégées pendant l’attente.
+
+### Ajouté
+
+- Banque de 23 scénarios ciblés et globaux, alignés sur les supports SPOPI et la progression S1-02 à S1-15, avec catalogue des sources et des supports pratiques requis.
+- Fin de parcours « travail documenté » pour les activités sans résolution imposée.
+- Correction IA contextualisée du bilan : raisonnement, preuves, orthographe, syntaxe, clarté et adaptation au destinataire. Les citations rédactionnelles doivent provenir des écrits élèves.
+
+### Corrigé
+
+- Conservation des brouillons, des anciennes valeurs et des historiques ; exclusion des échanges antérieurs à la dernière remise à zéro dans la correction courante.
+- Les bilans restent téléchargeables quand la correction IA est indisponible. Aucun jugement favorable ne remplace une correction invalide.
+
+### Compatibilité et validation
+
+- Les anciennes tentatives ne sont pas migrées automatiquement. Une ancienne copie IA sans réponse scriptée nécessite une nouvelle tentative sur un scénario v4 ; ses traces restent conservées.
+- Contrôles automatisés du moteur, des dialogues, de la correction, des remises et des brouillons, ainsi que parcours HTTP isolé. La recette visuelle complète et la pertinence d’un fournisseur IA réel restent à vérifier.
+
 ## [0.7.11-beta] - 2026-09-21
 
 ### Corrigé

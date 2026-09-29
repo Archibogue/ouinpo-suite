@@ -47,10 +47,10 @@ namespace {
     $options['ouinpo_ai_student_per_minute'] = 1;
     check(str_contains(AttemptAdvice::generate($md . 'quota'), 'quota IA'), 'Configured quota enforced');
     $response = $post($request);
-    check($response instanceof WP_REST_Response && str_contains($response->data['markdown'], 'Action numéro 501') && str_contains($response->data['markdown'], 'Conseils de SegFault'), 'Full report remains downloadable when quota reached');
+    check($response instanceof WP_REST_Response && str_contains($response->data['markdown'], 'Action numéro 501') && str_contains($response->data['markdown'], 'Correction pédagogique IA'), 'Full report remains downloadable when quota reached');
     $legacy = $routes['GET /attempts/(?P<id>\d+)/summary']['callback'];
     $response = $legacy($request);
-    check($response instanceof WP_REST_Response && str_contains($response->data['markdown'], 'Conseils de SegFault'), 'Older pages using GET also receive the feedback section');
+    check($response instanceof WP_REST_Response && str_contains($response->data['markdown'], 'Correction pédagogique IA'), 'Older pages using GET also receive the feedback section');
     $current = 12;
     check(isDenied($legacy($request)), 'Legacy feedback export rejects foreign students');
     echo "Total: $checks checks passed.\n";

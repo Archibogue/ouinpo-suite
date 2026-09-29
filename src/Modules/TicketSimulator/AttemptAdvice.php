@@ -4,17 +4,12 @@ defined('ABSPATH') || exit;
 
 use Ouinpo\Suite\Core\AiSettings;
 
-/** Feedback uses only the student export, never the private scenario snapshot. */
+/** Compatibility entry point. Downloads use the contextual corrector; generate remains legacy advice. */
 final class AttemptAdvice
 {
     public static function download(int $id): array
     {
-        // Authorization and the consistent snapshot finish before any network call.
-        $report = AttemptMarkdown::download($id);
-        if (!Assessment::aid((new AttemptRepository())->get($id), 'ai_advice')) { return $report; }
-        $advice = self::generate($report['markdown']);
-        $report['markdown'] .= "\n## Conseils de SegFault\n\n" . $advice . "\n";
-        return $report;
+        return AttemptCorrection::download($id);
     }
 
     public static function generate(string $markdown): string

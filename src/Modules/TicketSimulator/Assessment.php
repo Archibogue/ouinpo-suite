@@ -75,7 +75,8 @@ final class Assessment
     public static function templates(): array
     {
         $groups = [
-            'Qualification et réponse initiale'=>['Contexte et informations utiles','Nature et catégorie technique','Priorité argumentée','Orientation documentée','Réponse initiale et engagements'],
+            'Qualification et réponse initiale'=>['Contexte et informations utiles','Nature et catégorie technique','Priorité argumentée','Incertitudes et questions ciblées','Réponse initiale et engagements'],
+            'Orientation et suivi'=>['Destinataire et autorisation','Synthèse transmise','Responsable du suivi','Prochaine action et relance','Communication au demandeur'],
             'Diagnostic et traitement'=>['Symptôme et reproduction','Hypothèses et tests','Correction expliquée','Vérification et preuves','Communication et limites'],
             'Intervention complète'=>['Collecte et qualification','Priorité et orientation','Diagnostic et traitement','Vérification des résultats','Restitution et documentation'],
         ];

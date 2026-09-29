@@ -19,4 +19,11 @@ final class EventRepository
         foreach ($rows as &$row) { $row['payload'] = json_decode($row['payload'], true); }
         return $rows;
     }
+    /** Reset boundaries must be known even when the journal is only partially loaded. */
+    public function resetBoundaries(int $attemptId): array
+    {
+        global $wpdb;
+        $rows = $wpdb->get_results($wpdb->prepare('SELECT ticket_key, MAX(id) AS reset_id FROM ' . ScenarioRepository::table('events') . " WHERE attempt_id=%d AND event_type='ticket_reset' GROUP BY ticket_key", $attemptId), ARRAY_A) ?: [];
+        return array_map('intval', array_column($rows, 'reset_id', 'ticket_key'));
+    }
 }

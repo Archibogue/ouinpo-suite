@@ -19,6 +19,7 @@ final class StudentView
         $out['missing'] = Assessment::missing($s,$states);
         $out['priority_policy'] = $s['priority_policy'] ?? '';
         $out['service_agreement'] = $s['service_agreement'] ?? '';
+        $out['category_options'] = TicketScenario::CATEGORIES;
         $out['tickets'] = [];
         foreach ($s['tickets'] as $t) {
             $state = $states[$t['id']];
@@ -29,6 +30,7 @@ final class StudentView
             $public['exercise_completed']=!empty($state['exercise_completed']);
             $public['optional']=!empty($t['optional']);
             $public['trace_missing']=Pedagogy::traceMissing($s,$t,$state);
+            $public['trace_required']=$t['trace_required'] ?? [];
             $public['qualification_required'] = $t['qualification_required'] ?? [];
             $public['qualification_missing'] = Pedagogy::missing($t, $state);
             $public['requester_validation_required'] = Pedagogy::validation($t);
@@ -36,8 +38,11 @@ final class StudentView
             $public['automatic_checks'] = isset($state['review']) ? (Pedagogy::evidence($t, $state) && !Pedagogy::missing($t, $state)) : null;
             $public['requester'] = TicketScenario::index($s['users'])[$t['requester_id']]['label'];
             $public['intake_mode'] = $t['intake_mode'] ?? 'prepared';
-            $public['ai_recipients'] = TicketDialogue::recipients($t, $s);
-            if (!Assessment::aid($attempt,'ai_dialogue')) { $public['ai_recipients']=[]; }
+            $public['dialogue_mode'] = 'scripted';
+            $assignee = $state['fields']['assignee'] ?? '';
+            $public['assignee_label'] = TicketScenario::index($s['specialists'])[$assignee]['label'] ?? ($assignee ?: 'Non attribué');
+            $public['assignment_waiting'] = !empty($state['pending']) && ($state['pending']['speaker'] ?? 'requester') !== 'requester';
+            // Scripted actions are independent of AI assessment settings.
             if (TicketIntake::enabled($t)) {
                 $public['raw_request'] = $t['raw_request'];
                 $public['intake'] = array_intersect_key($state['intake'] ?? [], array_flip(TicketIntake::FIELDS));

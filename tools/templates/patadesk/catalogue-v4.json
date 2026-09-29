@@ -1,0 +1,163 @@
+[
+  {
+    "week": "S1-02",
+    "title": "Construire un ticket exploitable",
+    "file": "SPOPI-qualification-v4.json",
+    "source": "support_02_bloc1_s1-02_ce_centre_services_v4.md",
+    "scope": "qualified"
+  },
+  {
+    "week": "S1-02",
+    "title": "Distinguer incident, assistance et évolution",
+    "file": "SPOPI-natures-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "qualified"
+  },
+  {
+    "week": "S1-03",
+    "title": "Organiser les demandes concurrentes",
+    "file": "SPOPI-priorisation-v4.json",
+    "source": "support_03_bloc1_s1-03_ce_priorisation_v3.md",
+    "scope": "qualified"
+  },
+  {
+    "week": "S1-03",
+    "title": "Réviser une priorité",
+    "file": "SPOPI-revision-priorite-v4.json",
+    "source": "support_03_bloc1_s1-03_ce_priorisation_v3.md",
+    "scope": "qualified"
+  },
+  {
+    "week": "S1-04",
+    "title": "Répondre à Nora",
+    "file": "SPOPI-reponse-initiale-v4.json",
+    "source": "S1_04_PHP_Qualification/06_Cours_vendredi.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-04",
+    "title": "Orienter et garder le suivi",
+    "file": "SPOPI-transmission-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "oriented"
+  },
+  {
+    "week": "S1-04",
+    "title": "Obtenir une autorisation",
+    "file": "SPOPI-acces-v4.json",
+    "source": "procedure_gestion_tickets.html",
+    "scope": "oriented"
+  },
+  {
+    "week": "S1-03",
+    "title": "Répondre à une demande insistante",
+    "file": "SPOPI-demande-insistante-v4.json",
+    "source": "support_03_bloc1_s1-03_ce_priorisation_v3.md",
+    "scope": "qualified"
+  },
+  {
+    "week": "S1-05",
+    "title": "Reproduire et observer",
+    "file": "SPOPI-s05-diagnostic-v4.json",
+    "source": "S1_05_Diagnostic/02_TP_2h.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-06",
+    "title": "Tester et décider",
+    "file": "SPOPI-s06-tests-v4.json",
+    "source": "groupe_s1-06_traitement_verification.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-07",
+    "title": "Vérifier, reprendre et clôturer",
+    "file": "SPOPI-s07-cloture-v4.json",
+    "source": "groupe_s1-07_cloture_compte_rendu.md",
+    "scope": "closed"
+  },
+  {
+    "week": "S1-08",
+    "title": "Transformer une intervention en aide",
+    "file": "SPOPI-s08-article-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-09",
+    "title": "Publier une aide accessible",
+    "file": "SPOPI-s09-publication-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-10",
+    "title": "Améliorer une procédure testée",
+    "file": "SPOPI-s10-procedure-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-11",
+    "title": "Auditer une page SPOPI",
+    "file": "SPOPI-s11-audit-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-12",
+    "title": "Interpréter visibilité et audience",
+    "file": "SPOPI-s12-audience-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-13",
+    "title": "Vérifier les données affichées",
+    "file": "SPOPI-s13-affichage-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-14",
+    "title": "Cadrer et réaliser une évolution limitée",
+    "file": "SPOPI-s14-evolution-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-15",
+    "title": "Livrer et restituer",
+    "file": "SPOPI-s15-recette-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-04",
+    "title": "Une permanence à la DSIIR",
+    "file": "SPOPI-global-permanence-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "qualified"
+  },
+  {
+    "week": "S1-07",
+    "title": "Un incident de bout en bout",
+    "file": "SPOPI-global-incident-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "closed"
+  },
+  {
+    "week": "S1-10",
+    "title": "De l’incident à l’aide réutilisable",
+    "file": "SPOPI-global-capitalisation-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "documented"
+  },
+  {
+    "week": "S1-14–15",
+    "title": "Une évolution livrée et vérifiée",
+    "file": "SPOPI-global-evolution-v4.json",
+    "source": "progression_bloc1_bts_sio1_tronc_commun_2026-2027.md",
+    "scope": "documented"
+  }
+]

@@ -12,6 +12,7 @@ $snapshot['tickets'] = [$ticket, $second];
 $dirty = $state;
 $dirty['code_edits'] = ['code' => 'modified'];
 $dirty['pending'] = ['text' => 'Pending reply'];
+$dirty['dialogue_history'] = [['recipient'=>'requester','question'=>'Ancienne question','reply'=>'Ancienne réponse']];
 $other = $dirty;
 $wpdb->attempt = array_merge($attempt, ['snapshot'=>json_encode($snapshot), 'status'=>'completed', 'ended_at'=>'2026-09-17 10:00:00', 'revision'=>8]);
 $wpdb->states = [

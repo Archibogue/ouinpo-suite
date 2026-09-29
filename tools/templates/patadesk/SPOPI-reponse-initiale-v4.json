@@ -1,0 +1,174 @@
+{
+  "format_version": 1,
+  "training_version": 4,
+  "title": "SPOPI — S1-04 — Répondre à Nora",
+  "description": "Rédiger une réponse initiale de 5 à 8 lignes : accueil, reformulation, engagement, questions, suite et signature.",
+  "completion_status": "documented",
+  "priority_policy": "Matrice pédagogique SPOPI S1-03 v3. Colonnes urgence Faible / Moyenne / Forte. Impact Fort : P2 / P2 / P1 ; Moyen : P3 / P3 / P2 ; Faible : P3 / P3 / P2. P1 : traitement prioritaire et alerte du responsable ; P2 : traitement accéléré ; P3 : traitement planifié. Aucun délai contractuel ne découle de cette matrice.",
+  "service_agreement": "Contrat de ce dossier : prise en charge sous 2 heures ouvrées. Aucune garantie de résolution avant 14 h.",
+  "users": [
+    {
+      "id": "user",
+      "label": "Demandeur SPOPI",
+      "service": "SPOPI"
+    }
+  ],
+  "specialists": [
+    {
+      "id": "support",
+      "label": "Octette — support applicatif DSIIR",
+      "service": "Applicatif"
+    },
+    {
+      "id": "manager",
+      "label": "Gérard Ticket — responsable du support",
+      "service": "DSIIR"
+    },
+    {
+      "id": "access",
+      "label": "Référent habilitations",
+      "service": "Accès"
+    }
+  ],
+  "resources": [],
+  "tickets": [
+    {
+      "id": "N",
+      "title": "Feuilles d’émargement",
+      "description": "Nora, formation : depuis 8 h, trois formateurs ne téléchargent plus les feuilles d’émargement. Message « téléchargement interrompu ». Un collègue peut les imprimer ; la session commence à 14 h.",
+      "requester_id": "user",
+      "fields": {
+        "nature": "",
+        "category": "",
+        "impact": "",
+        "urgency": "",
+        "priority": "",
+        "priority_justification": "",
+        "assignee": ""
+      },
+      "expected": {
+        "nature": "incident"
+      },
+      "reference_facts": "Je dois encore relever le nom exact de l’application, le navigateur et les étapes suivies. L’impression reste possible depuis le poste du collègue. Je ne connais pas la cause.",
+      "expected_solution": "Justifier avec les faits accessibles et identifier les inconnues. Aucune égalité de formulation exigée.",
+      "qualification_required": [],
+      "trace_required": [
+        "initial_response",
+        "information"
+      ],
+      "resources": [],
+      "visible_resources": [],
+      "guided": true,
+      "transitions": {
+        "new": [
+          "accepted"
+        ],
+        "accepted": [
+          "diagnosing",
+          "waiting_user",
+          "waiting_specialist",
+          "escalated",
+          "resolved"
+        ],
+        "diagnosing": [
+          "waiting_user",
+          "waiting_specialist",
+          "escalated",
+          "resolved"
+        ],
+        "waiting_user": [
+          "diagnosing"
+        ],
+        "waiting_specialist": [
+          "diagnosing"
+        ],
+        "escalated": [
+          "diagnosing"
+        ],
+        "resolved": [
+          "reopened",
+          "closed"
+        ],
+        "reopened": [
+          "diagnosing",
+          "waiting_user",
+          "waiting_specialist",
+          "resolved"
+        ],
+        "closed": []
+      },
+      "resolution_requires": [],
+      "resolution_tests": [],
+      "actions": [
+        {
+          "id": "take",
+          "type": "take",
+          "label": "Prendre en charge",
+          "states": [
+            "new"
+          ]
+        },
+        {
+          "id": "details",
+          "type": "question",
+          "label": "Demander les précisions utiles",
+          "result": "Je dois encore relever le nom exact de l’application, le navigateur et les étapes suivies. L’impression reste possible depuis le poste du collègue. Je ne connais pas la cause.",
+          "requires": [
+            "take"
+          ],
+          "states": [
+            "accepted",
+            "diagnosing",
+            "reopened"
+          ],
+          "requires_message": true,
+          "return_status": "diagnosing"
+        },
+        {
+          "id": "communicate",
+          "type": "communication",
+          "label": "Informer le demandeur",
+          "states": [
+            "accepted",
+            "diagnosing",
+            "reopened",
+            "resolved"
+          ],
+          "requires": [
+            "take"
+          ],
+          "requires_message": true,
+          "repeatable": true,
+          "result": "Votre message est reçu. Je reste disponible pour le prochain point de suivi."
+        },
+        {
+          "id": "note",
+          "type": "technical_note",
+          "label": "Ajouter une note interne",
+          "requires_message": true,
+          "repeatable": true
+        }
+      ]
+    }
+  ],
+  "correction_criteria": [
+    {
+      "id": "method",
+      "title": "Démarche et exactitude",
+      "applicable": true,
+      "expected": "Prise en charge sous 2 heures ouvrées ; aucune garantie de résolution avant 14 h. Questions utiles sans secret, faits exacts, ton professionnel."
+    },
+    {
+      "id": "evidence",
+      "title": "Traces et limites des preuves",
+      "applicable": true,
+      "expected": "Distinguer observations fournies, manipulations déclarées et preuves effectivement disponibles. Ne pas transformer un clic en réalisation. Respecter la chronologie des informations révélées."
+    },
+    {
+      "id": "communication",
+      "title": "Communication et suivi",
+      "applicable": true,
+      "expected": "Messages utiles, exacts, adaptés au destinataire ; prochaine étape et suivi, sans cause ni délai inventés."
+    }
+  ]
+}

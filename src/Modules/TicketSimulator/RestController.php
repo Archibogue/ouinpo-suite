@@ -51,7 +51,7 @@ final class RestController
         });
         self::route('/demo', 'GET', static function () {
             PermissionService::require(PermissionService::manage());
-            return require __DIR__ . '/demo.php';
+            return require __DIR__ . '/training-demo.php';
         });
         self::route('/targets', 'GET', static fn($r) => (new AssignmentService())->targets(sanitize_text_field((string) $r->get_param('search'))));
         self::route('/scenarios/(?P<id>\d+)/assignments', 'GET', static fn($r) => (new AssignmentService())->listing((int) $r['id']));
@@ -161,7 +161,13 @@ final class RestController
     {
         $revision = $r->get_param('revision');
         if (!is_int($revision) || $revision < 0) { throw new \InvalidArgumentException('Révision requise.'); }
-        (new AttemptRepository())->mutate((int) $r['id'], (string) $r['ticket'], $revision, $operation, $input);
+        $repo = new AttemptRepository();
+        $a = $repo->get((int)$r['id']);
+        PermissionService::require(PermissionService::edit($a));
+        $ticket = TicketScenario::index(json_decode($a['snapshot'],true)['tickets'])[(string)$r['ticket']] ?? [];
+        if ($operation === 'action' && TicketDialogue::conversational($ticket,$input['action_id'])) {
+            TicketDialogue::action((int)$r['id'],(string)$r['ticket'],$revision,$input);
+        } else { $repo->mutate((int) $r['id'], (string) $r['ticket'], $revision, $operation, $input); }
         return self::view((int) $r['id']);
     }
     private static function view(int $id): array
@@ -171,6 +177,9 @@ final class RestController
         $view = StudentView::build($a, $repo->states($id), PermissionService::observe($a));
         $view['read_only'] = $view['read_only'] || !PermissionService::edit($a);
         $view['events'] = (new EventRepository())->listing($id);
+        $resets = (new EventRepository())->resetBoundaries($id);
+        foreach ($view['tickets'] as &$ticket) { $ticket['conversation_after'] = $resets[$ticket['id']] ?? 0; }
+        unset($ticket);
         if ((int) $a['student_id'] === get_current_user_id() && !$view['read_only']) {
             $view['drafts'] = AttemptDrafts::data($a);
         }

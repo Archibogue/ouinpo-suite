@@ -6,7 +6,7 @@ Il propose un ensemble d’outils pédagogiques pour organiser des exercices, su
 
 ## Statut
 
-Version 0.7.11-beta : correction des rattachements de niveaux après édition ou import CSV et du double comptage des exercices dans l’administration. Inclut l’amélioration de l'ergonomie sur ordinateur, avec brouillons PataDesk sauvegardés sur le serveur, formulaires Projects conservés pendant les enregistrements, notation Flashcards protégée et interfaces adaptées à la largeur disponible. Recette WordPress/MariaDB et navigateur effectuée sur bsiotest.local ; les détails et limites figurent dans `docs/ergonomie-lot-1.md`. Cette version reste une bêta et nécessite une vérification sur le site cible, avec son thème et ses données.
+Version 0.7.12-beta : PataDesk revient aux dialogues scriptés, avec 23 entraînements ciblés et globaux suivant la progression S1. L’IA évalue le travail et sa qualité rédactionnelle. Les catégories utilisent des menus liés ; l’affectation est simplifiée et les protections des brouillons sont conservées. Les contrôles automatisés et le parcours HTTP isolé passent ; la recette visuelle complète sur le site cible et la qualité de correction avec un fournisseur réel restent à vérifier. Détails : `docs/patadesk-dialogues-scriptes.md`.
 
 Modules actifs par defaut sur une installation neuve : `exercises` et `flashcards`. Le module `exercises` est le socle et reste actif. Les autres modules, dont Gate, Submissions, SegFault, RechText et Projects, doivent etre actives volontairement depuis l'administration.
 
@@ -39,56 +39,29 @@ Modules actifs par defaut sur une installation neuve : `exercises` et `flashcard
 - Modules IA optionnels
 - Diagnostic d’installation
 
-## PataDesk — simulation de centre de services
+## PataDesk — dialogues scriptés et évaluation rédactionnelle
 
 Activer **PataDesk** dans **OuInPo Suite → Réglages → Modules**, puis ouvrir
-**OuInPo Suite → PataDesk**. Le module est désactivé par défaut et conserve ses
-données lorsqu'il est désactivé.
+**OuInPo Suite → PataDesk**. Importer un scénario scripté `SPOPI-*-v4.json`
+ou préparer la démonstration de qualification, publier et affecter aux élèves.
+La page étudiant utilise `[ouinpo_ticket_simulator]`.
 
-1. Choisir **Préparer le scénario de démonstration**, sélectionner **Publié**, puis enregistrer.
-2. Ouvrir **Affectations** et affecter le scénario à un étudiant, une classe ou un sous-groupe existant.
-3. Créer une page contenant `[ouinpo_ticket_simulator]` (ou utiliser la création de pages de la Suite).
-4. L'étudiant ouvre son scénario et traite les tickets. Le professeur consulte les traces avec **Observer**.
+Les 23 scénarios ciblés et globaux suivent la progression de S1-02 à S1-15.
+L’élève choisit une action et rédige son message ; les personnages répondent avec
+des textes scriptés, sans fournisseur IA. Les manipulations dans le simulateur,
+le CMS ou le site du cours sont demandées explicitement selon la semaine.
+La file de tickets, les panneaux de travail et les brouillons serveur sont conservés.
 
-Le scénario fourni, **Le mystérieux export de Madame Boulier**, comprend des
-questions utilisateur, du code pédagogique, des logs, des tests conditionnels,
-des échanges avec un DBA et une résolution documentée avec réouverture possible.
-Les tests sont simulés ; aucun code étudiant n'est exécuté sur WordPress.
+Le bilan téléchargeable reçoit une correction IA contextualisée par critère,
+avec orthographe, syntaxe, clarté, structure, ton et adaptation au destinataire,
+distincte des conseils génériques et de la note du professeur. « Parcours
+terminé » ne signifie pas « travail réussi ». Les anciennes copies et leurs
+historiques sont conservés ; la migration des scénarios est explicite et sauvegardée.
 
-Les ressources marquées modifiables proposent une **console de correction** :
-l'élève édite sa copie de l'extrait, l'enregistre et relance le test. La nouvelle
-démonstration utilise cette console pour `ExportService.php`. Les anciennes
-tentatives conservent leur scénario d'origine ; démarrer une nouvelle tentative
-sur la nouvelle démonstration pour utiliser ce parcours.
-
-Guide d'édition, architecture et recette : [docs/ticket-simulator.md](docs/ticket-simulator.md).
-Contrôles isolés : `php tools/check-ticket-simulator.php`.
-La recette WordPress/MySQL et la vérification visuelle responsive sur le site cible restent nécessaires.
-
-La page étudiant propose un **Guide d'utilisation** dépliable, également accessible
-dans les tickets. Côté professeur, **Supprimer** retire définitivement le scénario,
-ses affectations et toutes ses tentatives après confirmation ; **Archiver** conserve les traces.
-
-Le bilan inclut aussi les **conseils de SegFault** sur les priorités et le diagnostic,
-si l'IA et les suggestions pédagogiques sont activées dans les réglages du site.
-En cas d'indisponibilité de l'IA, le bilan reste téléchargeable.
-
-Dans une tentative, **Télécharger mon bilan (.md)** permet à l'élève de conserver
-un résumé de ses actions, échanges, notes, tests, code enregistré et résolution.
-
-Pour accompagner le traitement des demandes (B1.2), l'éditeur propose un **mode
-guidé** par ticket : nature distincte de la catégorie technique, qualification
-argumentée obligatoire au choix et traces/tests réussis exigés avant résolution.
-La **validation simulée du demandeur** peut être exigée avant clôture, avec retour
-négatif et réouverture. Le critère de fin du scénario est configurable : résolution
-ou clôture de tous les tickets. Les anciens scénarios et tentatives restent compatibles.
-Le bilan distingue parcours, contrôles automatiques, appréciation IA des réponses
-libres et évaluation finale du professeur. La démonstration et le modèle JSON
-illustrent le parcours guidé jusqu'à la clôture.
-
-Modèle JSON prêt à adapter : [modele-scenario.json](tools/templates/patadesk/modele-scenario.json)
-et [guide du format](tools/templates/patadesk/README.md). Importer ce modèle dans PataDesk,
-puis publier et affecter le scénario.
+Guide, migration, commandes de recette et limites de validation :
+[Dialogues scriptés et progression S1](docs/patadesk-dialogues-scriptes.md).
+Contrôle sans fournisseur réel : `php tools/check-ticket-scripted-training.php`.
+Les modèles JSON sont réservés aux enseignants et contiennent des attendus privés.
 
 ## Partager une ressource avec un groupe
 

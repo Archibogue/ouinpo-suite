@@ -11,9 +11,9 @@ if (in_array($path, $allowed, true)) { return false; }
 $sessions = sys_get_temp_dir() . '/ouinpo-ticket-preview';
 if (!is_dir($sessions)) { mkdir($sessions, 0700, true); }
 session_save_path($sessions);
-session_name('ouinpo_ticket_preview');
+session_name(defined('PATADESK_SCRIPTED_PREVIEW') ? 'ouinpo_scripted_preview' : 'ouinpo_ticket_preview');
 session_start();
-$demo = require dirname(__DIR__) . '/src/Modules/TicketSimulator/demo.php';
+$demo = require dirname(__DIR__) . '/src/Modules/TicketSimulator/' . (defined('PATADESK_SCRIPTED_PREVIEW') ? 'training-demo.php' : 'demo.php');
 $_SESSION['scenario'] ??= ['id'=>1,'owner_id'=>20,'status'=>'published','revision'=>1,'definition'=>$demo];
 function attemptView(): array {
     $view = StudentView::build($_SESSION['attempt'], $_SESSION['states'], ($_SESSION['mode'] ?? '') === 'admin');

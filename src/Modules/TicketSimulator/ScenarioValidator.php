@@ -10,8 +10,17 @@ final class ScenarioValidator
         self::need(($s['format_version'] ?? null) === 1, 'Version de format attendue : 1.');
         self::string($s, 'title', true, 200);
         self::string($s, 'description');
-        self::need(in_array($s['completion_status'] ?? 'resolved', ['qualified','oriented','resolved','closed'], true), 'Objectif de parcours inconnu.');
+        self::need(in_array($s['completion_status'] ?? 'resolved', ['qualified','oriented','documented','resolved','closed'], true), 'Objectif de parcours inconnu.');
         self::string($s, 'priority_policy'); self::string($s, 'service_agreement');
+        if (isset($s['training_version'])) { self::need(in_array($s['training_version'], [3,4], true), 'Version pédagogique inconnue.'); }
+        if (isset($s['correction_criteria'])) {
+            self::need(is_array($s['correction_criteria']) && array_is_list($s['correction_criteria']) && count($s['correction_criteria']) > 0 && count($s['correction_criteria']) <= 30, 'Critères de correction invalides.');
+            self::unique($s['correction_criteria']);
+            foreach ($s['correction_criteria'] as $criterion) {
+                self::string($criterion,'title',true); self::string($criterion,'expected',true);
+                self::need(is_bool($criterion['applicable'] ?? null), 'Portée de critère requise.');
+            }
+        }
         foreach (['users','specialists','resources','tickets'] as $key) {
             self::need(isset($s[$key]) && is_array($s[$key]) && array_is_list($s[$key]) && count($s[$key]) <= 100, "Liste invalide : $key.");
             self::unique($s[$key]);
@@ -20,6 +29,7 @@ final class ScenarioValidator
         foreach (array_merge($s['users'], $s['specialists']) as $person) { self::string($person, 'label', true); self::string($person, 'service'); }
         $resources = TicketScenario::index($s['resources']);
         foreach ($resources as $r) {
+            if (($s['training_version'] ?? 0) === 3) { self::need(empty($r['editable']), 'Un entraînement autonome ne demande pas de correction de code.'); }
             self::string($r, 'label', true); self::string($r, 'content', false, 100000);
             self::string($r, 'filename'); self::string($r, 'language');
             self::need(!isset($r['editable']) || is_bool($r['editable']), 'Option de modification invalide.');
@@ -30,6 +40,12 @@ final class ScenarioValidator
         $specialists = TicketScenario::index($s['specialists']);
         foreach ($s['tickets'] as $t) {
             self::need(!isset($t['optional']) || is_bool($t['optional']), 'Option de ticket invalide.');
+            self::string($t,'reference_facts');
+            if (isset($t['ideal_ticket'])) {
+                self::need(is_array($t['ideal_ticket']) && !array_is_list($t['ideal_ticket']), 'Ticket idéal : objet attendu.');
+                self::need(!array_diff(array_keys($t['ideal_ticket']), ['summary','qualification','handling','verification','response']), 'Champ du ticket idéal inconnu.');
+                foreach (['summary','qualification','handling','verification','response'] as $key) { self::string($t['ideal_ticket'], $key, false, 6000); }
+            }
             self::refs($t['trace_required'] ?? [], array_fill_keys(Pedagogy::TRACES,true));
             self::string($t, 'title', true); self::string($t, 'description', true);
             self::need(in_array($t['intake_mode'] ?? 'prepared', ['prepared','from_request'], true), 'Mode de création du ticket invalide.');
@@ -53,7 +69,17 @@ final class ScenarioValidator
             if (isset($t['requester_validation'])) {
                 $validation = $t['requester_validation'];
                 self::need(is_array($validation) && is_bool($validation['enabled'] ?? null), 'Validation du demandeur invalide.');
-                if ($validation['enabled']) {
+                if ($validation['enabled'] && ($s['training_version'] ?? 0) === 4 && isset($t['confirmation_requires'])) {
+                    self::need(is_array($validation['replies'] ?? null) && array_is_list($validation['replies']) && count($validation['replies']) <= 10, 'Renseignez les confirmations scriptées.');
+                    foreach (['persists','confirmed'] as $outcome) {
+                        self::need(in_array($outcome,array_column($validation['replies'],'outcome'),true), 'Prévoir un refus et une confirmation.');
+                    }
+                    foreach ($validation['replies'] as $reply) {
+                        self::need(is_array($reply) && in_array($reply['outcome'] ?? '',['persists','confirmed'],true), 'Issue de confirmation inconnue.');
+                        self::string($reply,'message',true);
+                    }
+                }
+                if ($validation['enabled'] && !isset($t['confirmation_requires'])) {
                     self::need(is_array($validation['replies'] ?? null) && array_is_list($validation['replies']) && count($validation['replies']) >= 1 && count($validation['replies']) <= 10, 'Prévoir de 1 à 10 réponses du demandeur.');
                     foreach ($validation['replies'] as $reply) {
                         self::need(is_array($reply) && in_array($reply['outcome'] ?? '', ['confirmed','persists'], true), 'Réponse : confirmed ou persists attendu.');
@@ -79,12 +105,28 @@ final class ScenarioValidator
             self::need(isset($t['actions']) && is_array($t['actions']) && array_is_list($t['actions']) && count($t['actions']) <= 200, 'Actions invalides.');
             self::unique($t['actions']);
             $actions = TicketScenario::index($t['actions']);
+            if (isset($t['confirmation_requires'])) {
+                self::refs($t['confirmation_requires'],$actions);
+                foreach ($t['confirmation_requires'] as $id) { self::need(!in_array($actions[$id]['type'],['resolve','close'],true), 'Condition de confirmation circulaire.'); }
+                self::need(in_array('reopened',$t['transitions']['resolved'] ?? [],true) && in_array('closed',$t['transitions']['resolved'] ?? [],true), 'Confirmation : autoriser reprise et clôture.');
+            }
             self::need(isset($t['transitions']) && is_array($t['transitions']), 'Transitions requises.');
             foreach ($t['transitions'] as $from => $to) {
                 self::need(in_array($from, TicketScenario::STATUSES, true), 'État source inconnu.');
                 self::refs($to, array_fill_keys(TicketScenario::STATUSES, true));
             }
             foreach ($actions as $a) {
+                if (($s['training_version'] ?? 0) === 4 && in_array($a['type'] ?? '', TicketDialogue::TYPES, true)) {
+                    self::need(!empty($a['requires_message']), 'Un échange scripté exige un message rédigé par l’élève.');
+                    self::need(!empty($a['result']), 'Renseignez une réponse scriptée pour cet échange.');
+                }
+                if (($s['training_version'] ?? 0) === 3) {
+                    self::need(empty($a['code_resource']), 'Aucun test de comparaison textuelle dans les entraînements autonomes.');
+                    if (in_array($a['type'] ?? '',TicketDialogue::TYPES,true)) {
+                        self::need(empty($a['result']) && empty($a['variants']) && empty($a['success_result']), 'Décrire les faits dans la fiche du personnage, pas des répliques.');
+                        self::need(empty($a['hint']), 'Un échange de personnage est indépendant des aides facultatives.');
+                    }
+                }
                 self::need(!in_array($a['id'], ['__reply','__validate_requester'], true), 'Identifiant réservé au moteur.');
                 if (!empty($t['guided']) || Pedagogy::validation($t)) {
                     self::need(($a['type'] ?? '') === 'resolve' || !in_array($a['to_status'] ?? '', ['resolved'], true), 'Seule une action resolve peut résoudre le ticket en mode guidé.');
@@ -146,7 +188,7 @@ final class ScenarioValidator
             }
             if (Pedagogy::validation($t)) {
                 $resolve = array_filter($actions, static fn($a) => $a['type'] === 'resolve' && !empty($a['repeatable']) && (empty($a['states']) || in_array('reopened', $a['states'], true)));
-                if (in_array('persists', array_column($t['requester_validation']['replies'], 'outcome'), true)) { self::need((bool) $resolve, 'La réouverture exige une action resolve répétable accessible depuis reopened.'); }
+                if (isset($t['confirmation_requires']) || in_array('persists', array_column($t['requester_validation']['replies'] ?? [], 'outcome'), true)) { self::need((bool) $resolve, 'La réouverture exige une action resolve répétable accessible depuis reopened.'); }
                 self::need((bool) array_filter($actions, static fn($a) => $a['type'] === 'close' && (empty($a['states']) || in_array('resolved', $a['states'], true))), 'Prévoir une action close accessible depuis resolved.');
             }
         }

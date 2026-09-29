@@ -25,7 +25,7 @@ check(str_contains($md, '````text'), 'Embedded code fences cannot escape the Mar
 foreach (['SECRET_TEACHER_SOLUTION','SECRET_EXPECTED_CODE','SECRET_PENDING_REPLY','SECRET_EVENT_EXTRA','SECRET_FUTURE_ACTION','987654'] as $secret) {
     check(!str_contains($md, $secret), 'Markdown excludes ' . $secret);
 }
-check(str_contains($md, 'Possibilités dans PataDesk') && str_contains($md, 'aucun terminal système'), 'Report provides simulation limitations to AI');
+check(str_contains($md, 'Échanges scriptés et tests simulés') && str_contains($md, 'demandées explicitement par le scénario'), 'Report distinguishes scripted simulation from explicitly requested course manipulations');
 $publicView = \Ouinpo\Suite\Modules\TicketSimulator\StudentView::build($reportAttempt, ['INC-0001'=>$reportState], false);
 check(str_contains($md, $publicView['tickets'][0]['actions'][0]['label']), 'Report includes a currently available action label');
 $pendingState = $reportState;

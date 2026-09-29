@@ -134,7 +134,7 @@
       const publication=field(box,`Publication manuelle possible à partir de (facultatif, ${timeZone})`);publication.type='datetime-local';
       box.append(el('p','Les résultats nécessitent toujours une publication explicite de l’enseignant. Chaque création produit une nouvelle affectation indépendante.'));
       const aids={};
-      for(const [key,label] of Object.entries({hints:'Indices marqués comme aides',ai_advice:'Conseils IA dans le bilan',ai_dialogue:'Dialogues IA'})) {
+      for(const [key,label] of Object.entries({hints:'Indices marqués comme aides',ai_advice:'Correction IA facultative dans le bilan'})) {
         aids[key]=select(box,label,[['yes','Autorisés'],['no','Interdits']],'yes');
       }
       mode.addEventListener('change',()=>Object.values(aids).forEach(s=>s.value=mode.value==='graded'?'no':'yes'));
@@ -631,6 +631,7 @@
         "completion_status",
         "Parcours terminé lorsque tous les tickets sont…",
         [
+          ["documented", "Travail documenté (sans résolution imposée)"],
           ["qualified", "Qualifiés avec traces (sans résolution)"],
           ["oriented", "Orientés avec traces (sans résolution)"],
           ["resolved", "Résolus (ou clôturés)"],
@@ -725,57 +726,8 @@
           this.text(p, t, "title", "Titre");
           this.text(p, t, "description", "Demande initiale", true);
           t.intake_mode ??= "prepared";
-          t.ai_dialogue ??= {
-            enabled: false,
-            requester_context: "",
-            specialists: [],
-          };
-          t.ai_dialogue.specialists ??= [];
-          const dialogue = this.section(
-            p,
-            "Interlocuteurs IA — option facultative",
-          );
-          this.check(
-            dialogue,
-            t.ai_dialogue,
-            "enabled",
-            "Autoriser le dialogue libre avec les interlocuteurs configurés",
-          );
-          this.text(
-            dialogue,
-            t.ai_dialogue,
-            "requester_context",
-            "Faits connus du demandeur (vide : dialogue demandeur désactivé)",
-            true,
-          ).maxLength = 6000;
-          this.collection(
-            dialogue,
-            "Spécialistes disponibles par IA",
-            t.ai_dialogue.specialists,
-            () => ({ specialist_id: s.specialists[0]?.id || "", context: "" }),
-            (box, contact) => {
-              this.choice(
-                box,
-                contact,
-                "specialist_id",
-                "Spécialiste",
-                s.specialists.map((person) => [person.id, person.label]),
-              );
-              this.text(
-                box,
-                contact,
-                "context",
-                "Faits que ce spécialiste peut communiquer à l’élève",
-                true,
-              ).maxLength = 6000;
-            },
-          );
-          dialogue.append(
-            el(
-              "p",
-              "Chaque interlocuteur reçoit seulement ses faits et son propre historique IA. Tout ce qui est écrit ici peut être communiqué à l’élève : ne pas copier les corrigés ou critères privés. Les actions prédéfinies restent nécessaires pour les validations et les ressources à débloquer.",
-            ),
-          );
+          this.text(p, t, "reference_facts", "Faits de référence privés pour l’évaluation", true);
+          p.append(el('p', 'Dialogues scriptés : renseignez les réponses dans les actions, puis les variantes éventuelles. L’élève rédige ses messages ; aucune réponse de personnage ne dépend de l’IA.'));
           this.choice(p, t, "intake_mode", "Point de départ de l’élève", [
             ["prepared", "Ticket déjà préparé"],
             ["from_request", "Créer un ticket à partir d’une demande"],
@@ -898,6 +850,12 @@
             ),
           );
           const expected = this.section(p, "Qualification attendue — privée");
+          t.ideal_ticket ??= { summary: "", qualification: "", handling: "", verification: "", response: "" };
+          const ideal = this.section(p, "Ticket idéal — référence privée pour la correction IA");
+          for (const [key, label] of Object.entries({summary: "Demande reformulée et faits établis", qualification: "Qualification et priorité justifiées", handling: "Traitement, orientation et suivi attendus", verification: "Vérifications et conditions de fin", response: "Exemple de réponse finale au demandeur"})) {
+            this.text(ideal, t.ideal_ticket, key, label, true).maxLength = 6000;
+          }
+          ideal.append(el("p", "Décrivez le dossier correctement traité dans le périmètre de cet exercice. Les formulations équivalentes restent acceptées. Renseignez séparément ce que savent le demandeur et chaque spécialiste dans leurs fiches : ils ne reçoivent pas ce corrigé."));
           expected.append(
             el("p", "Les champs laissés vides ne sont pas évalués."),
           );

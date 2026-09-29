@@ -28,7 +28,8 @@ assert.equal(ui.dateLabel('not a date'),'Date indisponible');
 for(const mode of ['practice','graded']) {
   const root=new Element('div');root.dataset.showTitle='0';
   new ui.Desk(root,{id:1,student_id:11,events:[],read_only:true,completion_status:'qualified',path_completed:true,assessment:{mode,state:'working',attempts:1,rubric:[]},tickets:[{id:'T',title:'Qualification',status:'new',exercise_completed:true,fields:{},done:[],resources:[],tests:{},actions:[{id:'take',type:'take',label:'Prendre en charge'}]}]},()=>{});
-  assert.match(text(root),/Objectif pédagogique atteint/);
+  assert.match(text(root),/Parcours terminé pour ce ticket/);
+  assert.doesNotMatch(text(root),/Objectif pédagogique atteint/);
   assert.doesNotMatch(text(root),/Prochaine étape proposée|Travail en cours|Étape actuelle/);
   assert.equal(nodes(root).some(n=>n.tag==='h2'&&n.textContent==='PataDesk'),false);
   if(mode==='graded')assert.match(text(root),/travail reste à remettre/);
@@ -56,5 +57,59 @@ for(const delayed of ['/scenarios','/attempts']) {
   assert.match(text(root),/Remises et correction/);
   assert.doesNotMatch(text(root),/Filtrer par étudiant|Tentatives et observation/);
 }
+for (const missing of [true,false]) {
+  const root=new Element('div');
+  new ui.Desk(root,{id:30,student_id:11,events:[],read_only:false,completion_status:'qualified',tickets:[{
+    id:'UX',title:'Préciser une demande',status:'accepted',fields:{},done:[],resources:[],tests:{},
+    trace_required:['information'],trace_missing:missing?['information']:[],qualification_missing:[],
+    ai_recipients:[{id:'requester',label:'Demandeur'}],
+    actions:[{id:'clarify',type:'question',label:'Clarifier le besoin et les conséquences'},{id:'communicate',type:'communication',label:'Informer du suivi'},{id:'test',type:'test',label:'Vérifier l’impression'}]
+  }]},()=>{});
+  const content=text(root);
+  assert.match(content,/Clarifier le besoin et les conséquences/);
+  assert.equal(nodes(root).filter(n=>n.tag==='button'&&n.textContent==='Envoyer le message et recevoir la réponse').length,0);
+  assert.equal(nodes(root).find(n=>n.tag==='button'&&n.textContent==='Terminer cet exercice').disabled,missing);
+  const report=nodes(root).find(n=>n.tag==='details'&&n.children.some(c=>c.tag==='summary'&&c.textContent.startsWith('Compte rendu de l’exercice')));
+  assert.equal(nodes(report).filter(n=>n.tag==='textarea').length,1,'Only the requested report field is shown');
+  const panels=nodes(root).filter(n=>n.tag==='section'&&n.className==='ouinpo-ticket-panel');
+  assert.equal(panels.filter(n=>!n.hidden).length,1,'Only one work panel is visible');
+  const navigation=nodes(root).filter(n=>n.tag==='button').map(n=>n.textContent);
+  assert(navigation.indexOf('Conversation')<navigation.indexOf('Échanges et actions'));
+  assert(nodes(root).some(n=>n.tag==='button'&&n.textContent==='Vérifier l’impression'));
+}
+{
+  const root=new Element('div');
+  const a={id:41,student_id:11,events:[],read_only:false,category_options:{Applicatif:['Portail','Export'],Documentation:['Procédure','Lien documentaire']},tickets:[{
+    id:'CLASSIFICATION',title:'Classer le ticket',status:'accepted',fields:{category:'Applicatif',subcategory:'Export',assignee:'Vous',it_service:'DSIIR'},done:[],resources:[],tests:{},actions:[]
+  }]};
+  const desk=new ui.Desk(root,a,()=>{});
+  const control=label=>nodes(root).filter(n=>n.tag==='label'&&n.textContent===label).at(-1)?.children[0];
+  assert.equal(control('Catégorie').tag,'select');
+  assert.equal(control('Sous-catégorie').tag,'select');
+  assert.equal(control('Service informatique'),undefined);
+  assert.deepEqual(control('Affectation').children.map(n=>n.textContent),['Non attribué','Vous']);
+  assert.equal(control('Sous-catégorie').value,'Export');
+  control('Catégorie').value='Documentation';
+  control('Catégorie').listeners.input();
+  control('Catégorie').listeners.change();
+  assert.equal(control('Sous-catégorie').value,'','Category change clears the incompatible subcategory');
+  assert.deepEqual(control('Sous-catégorie').children.map(n=>n.value),['','Procédure','Lien documentaire']);
+  control('Sous-catégorie').value='Procédure';control('Sous-catégorie').listeners.input();
+  desk.render();
+  assert.equal(control('Catégorie').value,'Documentation','Category draft survives navigation');
+  assert.equal(control('Sous-catégorie').value,'Procédure','Dependent subcategory draft survives navigation');
+  assert.equal(control('Affectation').value,'Vous','Category change preserves assignment');
+  desk.remember({value:'Ancien service',addEventListener(name,fn){if(name==='input')this.save=fn;}},'qualify:it_service').save();
+  desk.render();
+  assert.equal(control('Ancien brouillon de service à enregistrer').value,'Ancien service','Old service drafts remain recoverable');
+  a.tickets[0].fields.assignee='support';a.tickets[0].assignee_label='Octette';a.tickets[0].assignment_waiting=true;desk.render();
+  assert.equal(control('Affectation').disabled,true,'Outstanding scripted assignment is read-only');
+  let submitted;desk.mutate=async(path,method,body)=>{submitted=body;};
+  await nodes(root).find(n=>n.tag==='button'&&n.textContent==='Enregistrer la qualification').listeners.click();
+  assert.equal(submitted.assignee,undefined,'Qualification does not resubmit the disabled specialist assignment');
+  assert.equal(submitted.it_service,'Ancien service','Legacy service draft can be consumed normally');
+}
+console.log('Classification: linked menus, dependent drafts, simplified assignment and legacy draft recovery passed.');
+console.log('Student UX: scripted actions, no free AI chat, scoped report and completion prerequisites passed.');
 console.log('Presentation: legacy traces as literal text, French UTC conversion, qualified completion, pending submission, hidden title, zero vs unmarked and correction summary passed.');
 console.log('Async navigation: late scenario and attempt lists cannot contaminate the results view.');

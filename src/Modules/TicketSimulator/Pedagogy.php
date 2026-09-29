@@ -11,7 +11,7 @@ final class Pedagogy
     public static function traceMissing(array $scenario, array $ticket, array $state): array
     {
         $objective = $scenario['completion_status'] ?? 'resolved';
-        $required = array_unique(array_merge($ticket['trace_required'] ?? [], in_array($objective,['qualified','oriented'],true) ? ['context','information','initial_response'] : []));
+        $required = array_unique(array_merge($ticket['trace_required'] ?? [], !in_array($scenario['training_version'] ?? 0, [3,4], true) && in_array($objective,['qualified','oriented','documented'],true) ? ['context','information','initial_response'] : []));
         if ($objective === 'oriented') { $required[]='orientation'; }
         $missing=array_values(array_filter($required, static fn($key)=>trim($state['evidence'][$key] ?? '') === ''));
         if (TicketIntake::enabled($ticket) && empty($state['intake'])) { $missing[]='Fiche de demande'; }
@@ -39,7 +39,7 @@ final class Pedagogy
         $allowed = ($scenario['completion_status'] ?? 'resolved') === 'closed' ? ['closed'] : ['resolved','closed'];
         foreach ($scenario['tickets'] as $ticket) {
             if (!empty($ticket['optional'])) { continue; }
-            if (in_array($scenario['completion_status'] ?? '', ['qualified','oriented'], true)) {
+            if (in_array($scenario['completion_status'] ?? '', ['qualified','oriented','documented'], true)) {
                 $state=$states[$ticket['id']] ?? [];
                 if (empty($state['exercise_completed']) || self::missing($ticket,$state) || self::traceMissing($scenario,$ticket,$state)) { return false; }
                 continue;

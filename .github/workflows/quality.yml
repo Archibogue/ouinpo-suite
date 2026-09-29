@@ -72,6 +72,13 @@ jobs:
         shell: bash
         run: php tools/verify-packs.php
 
+      - name: PataDesk scripted curriculum and AI assessment (test doubles)
+        shell: bash
+        run: |
+          php tools/check-ticket-scripted-training.php
+          php tools/check-ticket-pedagogy.php
+          php tools/check-ticket-assessment.php
+
       - name: Distribution smoke test
         shell: pwsh
         run: ./scripts/test-dist.ps1

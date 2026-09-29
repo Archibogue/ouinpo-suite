@@ -111,7 +111,7 @@ $bad = $initial;
 foreach (['take','diagnose'] as $id) { [$bad] = $engine->perform($ticket, $bad, $id, []); }
 [$bad,$badEvents] = $engine->perform($ticket, $bad, 'resolve', $report);
 check($bad['status'] === 'reopened' && !$bad['review']['required_actions_met'], 'Incomplete investigation reopens ticket without losing report');
-check(count(array_filter($badEvents, fn($e) => $e['type'] === 'user_reply')) === 1, 'Negative user feedback preserved');
+check(count(array_filter($badEvents, fn($e) => $e['type'] === 'result')) === 1 && !in_array('user_reply',array_column($badEvents,'type'),true), 'Missing evidence produces a system finding, never a scripted character reply');
 $variant = $scenario; $variant['tickets'][0]['actions'][0]['requires'] = ['diagnose']; $variant['tickets'][0]['actions'][1]['requires'] = ['take'];
 rejects(fn() => ScenarioValidator::validate($variant), 'Circular prerequisites rejected');
 $variant = $scenario; $variant['tickets'][0]['actions'][0]['reveal'] = ['unknown'];

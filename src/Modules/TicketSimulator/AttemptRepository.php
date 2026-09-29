@@ -86,7 +86,6 @@ final class AttemptRepository
         $this->transaction(function () use ($id, $ticketId, $revision, $operation, $input, $wpdb) {
             $a = $this->get($id, true);
             PermissionService::require(PermissionService::edit($a));
-            if ($operation === 'dialogue') { PermissionService::require(Assessment::aid($a,'ai_dialogue')); }
             if ($operation === 'reset_ticket' && Assessment::graded($a)) { throw new \DomainException('Remise à zéro interdite en évaluation.'); }
             if ((int) $a['revision'] !== $revision) { throw new \RuntimeException('La tentative a changé. Rechargez-la avant de réessayer.', 409); }
             $snapshot = json_decode($a['snapshot'], true);
@@ -98,18 +97,12 @@ final class AttemptRepository
                 $state['evidence'] = array_intersect_key($input, array_flip(Pedagogy::TRACES));
                 $events[] = ['type'=>'technical_note','text'=>'Traces déclarées par l’élève (à vérifier) : ' . wp_json_encode($state['evidence'])];
             } elseif ($operation === 'finish_exercise') {
-                if (!in_array($snapshot['completion_status'] ?? '', ['qualified','oriented'], true)) { throw new \DomainException('Utilisez le parcours de résolution de ce scénario.'); }
+                if (!in_array($snapshot['completion_status'] ?? '', ['qualified','oriented','documented'], true)) { throw new \DomainException('Utilisez le parcours de résolution de ce scénario.'); }
                 if (Pedagogy::missing($ticket,$state) || Pedagogy::traceMissing($snapshot,$ticket,$state)) { throw new \DomainException('Complétez les traces exigées avant de terminer cet exercice.'); }
                 $state['exercise_completed']=true;
                 $events[]=['type'=>'technical_note','text'=>'Exercice terminé ; statut technique conservé. Présence des traces seulement, pertinence à apprécier.'];
             } elseif ($operation === 'dialogue') {
-                if ($state['status'] === 'closed') { throw new \DomainException('Ticket clôturé.'); }
-                $events = [
-                    ['type'=>'ai_question','recipient'=>$input['recipient'],'text'=>'Vous → ' . $input['label'] . " (IA)\n" . $input['message']],
-                    ['type'=>'ai_reply','recipient'=>$input['recipient'],'text'=>$input['label'] . " (IA) → Vous\n" . $input['reply']],
-                ];
-                $state['dialogue_history'][] = ['recipient'=>$input['recipient'],'question'=>$input['message'],'reply'=>$input['reply']];
-                $state['dialogue_history'] = array_slice($state['dialogue_history'], -40);
+                throw new \DomainException('Choisissez un échange scripté dans les actions du ticket.');
             } elseif ($operation === 'intake') {
                 [$state, $events] = TicketIntake::save($ticket, $state, $input);
             } elseif ($operation === 'reset_ticket') {
@@ -126,6 +119,11 @@ final class AttemptRepository
                 [$state, $events] = CodeWorkspace::save($ticket, $state, $resource, $input['content']);
             } elseif ($operation === 'qualify') {
                 if (in_array($state['status'], ['resolved','closed'], true)) { throw new \DomainException('Ticket terminé.'); }
+                if (isset($input['assignee']) && ($snapshot['training_version'] ?? 0) === 4) {
+                    $previous = $state['fields']['assignee'] ?? '';
+                    if ($input['assignee'] !== $previous && !in_array($input['assignee'], ['', 'Vous'], true)) { throw new \InvalidArgumentException('Choisissez Non attribué ou Vous. Les transmissions passent par les actions du scénario.'); }
+                    if (!empty($state['pending']) && ($state['pending']['speaker'] ?? 'requester') !== 'requester' && $input['assignee'] !== $previous) { throw new \DomainException('Recevez la réponse du spécialiste avant de modifier l’affectation.'); }
+                }
                 if (isset($input['nature']) && !in_array($input['nature'], array_merge(['','À qualifier'], Pedagogy::NATURES), true)) { throw new \InvalidArgumentException('Nature de demande invalide.'); }
                 foreach (['nature','category','subcategory','impact','urgency','priority','priority_justification','it_service','assignee'] as $key) {
                     if (isset($input[$key])) {
@@ -165,6 +163,17 @@ final class AttemptRepository
             if (!$reset) { return $id; }
             return $this->create(['id' => $a['scenario_id'], 'owner_id' => $a['teacher_id'], 'definition' => json_decode($a['snapshot'], true)], (int) $a['assignment_id'], (int) $a['student_id']);
         });
+    }
+    private static function dialogueEffects(array $events): array
+    {
+        // The free dialogue already records its question/reply pair; retain only workflow effects.
+        $out=[];
+        foreach ($events as $event) {
+            if (in_array($event['type'],['user_message','specialist_request','user_reply','specialist_reply','result'],true)) { continue; }
+            if ($event['type']==='requester_validation') { $event['text']='Résultat de validation contrôlé : '.$event['outcome']; }
+            $out[]=$event;
+        }
+        return $out;
     }
     private function transaction(callable $callback)
     {

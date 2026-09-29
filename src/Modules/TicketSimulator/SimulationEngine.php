@@ -28,9 +28,8 @@ final class SimulationEngine
             if (!Pedagogy::validation($ticket) || $state['status'] !== 'resolved' || !empty($state['pending']) || ($state['requester_validation']['outcome'] ?? '') === 'confirmed') {
                 throw new \DomainException('Validation du demandeur indisponible.');
             }
-            $replies = $ticket['requester_validation']['replies'];
             $count = (int) ($state['requester_validation_count'] ?? 0);
-            $reply = $replies[min($count, count($replies) - 1)];
+            $reply = TicketDialogue::confirmation($ticket, $state);
             $state['requester_validation_count'] = $count + 1;
             $state['requester_validation'] = array_intersect_key($reply, array_flip(['outcome','message']));
             $events[] = ['type'=>'requester_validation', 'text'=>$reply['message'], 'outcome'=>$reply['outcome']];
@@ -51,6 +50,7 @@ final class SimulationEngine
             if ((!empty($ticket['guided']) || Pedagogy::validation($ticket)) && in_array($pending['return_status'], ['resolved','closed'], true)) { throw new \DomainException('Une réponse ne remplace pas une résolution documentée.'); }
             $this->checkReplyTransition($ticket, $state, $pending['return_status']);
             $this->transition($ticket, $state, $pending['return_status'], $events);
+            if (trim($pending['text'] ?? '') === '') { throw new \DomainException('Réponse scriptée absente de cette ancienne attente. Votre travail est conservé ; demandez une nouvelle version du scénario au professeur.'); }
             $events[] = ['type' => $pending['type'], 'text' => $pending['text'], 'speaker' => $pending['speaker']];
             $state['visible_resources'] = array_values(array_unique(array_merge($state['visible_resources'], $pending['reveal'])));
             $state['pending'] = null;
@@ -72,7 +72,9 @@ final class SimulationEngine
         if ((in_array($type, ['specialist','transfer','escalate','reassign','communication','technical_note'], true) || !empty($action['requires_message'])) && $message === '') {
             throw new \DomainException('Rédigez votre demande ou votre message.');
         }
+        $conversational = in_array($type, TicketDialogue::TYPES, true);
         $result = $this->tests->run($action, $state);
+        if ($conversational && $type !== 'communication' && trim($result['text']) === '') { throw new \DomainException('Réponse scriptée manquante. Le professeur doit préparer une nouvelle version de ce scénario.'); }
         $state['awarded_actions'] ??= $state['done'];
         $first = !in_array($actionId, $state['awarded_actions'], true);
         $state['awarded_actions'] = array_values(array_unique(array_merge($state['awarded_actions'], [$actionId])));
@@ -92,13 +94,13 @@ final class SimulationEngine
             $this->checkReplyTransition($ticket, $state, $return, $action['label']);
             $check = $state; $ignore = [];
             $this->transition($ticket, $check, $return, $ignore);
-            $state['pending'] = ['text' => $result['text'], 'type' => $type === 'question' ? 'user_reply' : 'specialist_reply',
+            $state['pending'] = ['text' => $result['text'], 'request' => $message ?: $action['label'], 'type' => $type === 'question' ? 'user_reply' : 'specialist_reply',
                 'speaker' => $action['specialist_id'] ?? 'requester', 'return_status' => $return, 'reveal' => $action['reveal'] ?? [],
                 'restore_assignee' => in_array($type, ['transfer','escalate'], true)];
             if (in_array($type, ['transfer','escalate','reassign'], true)) { $state['fields']['assignee'] = $action['specialist_id'] ?? 'Spécialiste'; }
         } else {
             $state['visible_resources'] = array_values(array_unique(array_merge($state['visible_resources'], $action['reveal'] ?? [])));
-            if ($result['text'] !== '') { $events[] = ['type' => $type === 'test' ? 'test' : 'result', 'text' => $result['text'], 'outcome' => $result['outcome']]; }
+            if ($result['text'] !== '') { $events[] = ['type' => $type === 'test' ? 'test' : ($type === 'communication' ? 'user_reply' : 'result'), 'text' => $result['text'], 'outcome' => $result['outcome']]; }
         }
         if ($type === 'test') { $state['tests'][$actionId] = $result; }
         if ($type === 'resolve') {
@@ -117,7 +119,7 @@ final class SimulationEngine
             $events[] = ['type' => 'user_message', 'text' => $resolution['message']];
             if (!$met && ($ticket['bad_resolution'] ?? 'accept') === 'reopen') {
                 $this->transition($ticket, $state, 'reopened', $events);
-                $events[] = ['type' => 'user_reply', 'text' => $ticket['bad_resolution_message'] ?? 'Le problème persiste.'];
+                $events[] = ['type' => 'result', 'text' => 'Les conditions de vérification simulée ne sont pas remplies. Reprise du traitement requise.'];
             }
         }
         return [$state, $events];

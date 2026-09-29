@@ -1,0 +1,241 @@
+{
+  "format_version": 1,
+  "training_version": 4,
+  "title": "SPOPI — S1-06 — Tester et décider",
+  "description": "Analyser des résultats simulés, relier chaque test à une hypothèse et décider : investigation, mesure temporaire à vérifier ou transmission.",
+  "completion_status": "documented",
+  "priority_policy": "Matrice pédagogique SPOPI S1-03 v3. Colonnes urgence Faible / Moyenne / Forte. Impact Fort : P2 / P2 / P1 ; Moyen : P3 / P3 / P2 ; Faible : P3 / P3 / P2. P1 : traitement prioritaire et alerte du responsable ; P2 : traitement accéléré ; P3 : traitement planifié. Aucun délai contractuel ne découle de cette matrice.",
+  "service_agreement": "Aucun délai contractuel chiffré fourni. Annoncer une prochaine étape et un point de suivi sans garantir une heure de résolution.",
+  "users": [
+    {
+      "id": "user",
+      "label": "Demandeur SPOPI",
+      "service": "SPOPI"
+    }
+  ],
+  "specialists": [
+    {
+      "id": "support",
+      "label": "Octette — support applicatif DSIIR",
+      "service": "Applicatif"
+    },
+    {
+      "id": "manager",
+      "label": "Gérard Ticket — responsable du support",
+      "service": "DSIIR"
+    },
+    {
+      "id": "access",
+      "label": "Référent habilitations",
+      "service": "Accès"
+    }
+  ],
+  "resources": [],
+  "tickets": [
+    {
+      "id": "D06",
+      "title": "Tester une hypothèse",
+      "description": "Dossier d’observations simulées : une demande longue est perdue lors de l’envoi. Choisir des tests, puis décider de la suite.",
+      "requester_id": "user",
+      "fields": {
+        "nature": "",
+        "category": "",
+        "impact": "",
+        "urgency": "",
+        "priority": "",
+        "priority_justification": "",
+        "assignee": ""
+      },
+      "expected": {
+        "nature": "incident"
+      },
+      "reference_facts": "Le comportement est documenté dans le modèle. La configuration et les journaux du service réel sont nécessaires pour poursuivre ; aucune correction serveur n’est établie.",
+      "expected_solution": "Justifier avec les faits accessibles et identifier les inconnues. Aucune égalité de formulation exigée.",
+      "qualification_required": [],
+      "trace_required": [
+        "hypothesis",
+        "observed",
+        "orientation",
+        "initial_response",
+        "reflection"
+      ],
+      "resources": [],
+      "visible_resources": [],
+      "guided": true,
+      "transitions": {
+        "new": [
+          "accepted"
+        ],
+        "accepted": [
+          "diagnosing",
+          "waiting_user",
+          "waiting_specialist",
+          "escalated",
+          "resolved"
+        ],
+        "diagnosing": [
+          "waiting_user",
+          "waiting_specialist",
+          "escalated",
+          "resolved"
+        ],
+        "waiting_user": [
+          "diagnosing"
+        ],
+        "waiting_specialist": [
+          "diagnosing"
+        ],
+        "escalated": [
+          "diagnosing"
+        ],
+        "resolved": [
+          "reopened",
+          "closed"
+        ],
+        "reopened": [
+          "diagnosing",
+          "waiting_user",
+          "waiting_specialist",
+          "resolved"
+        ],
+        "closed": []
+      },
+      "resolution_requires": [],
+      "resolution_tests": [],
+      "actions": [
+        {
+          "id": "take",
+          "type": "take",
+          "label": "Prendre en charge",
+          "states": [
+            "new"
+          ]
+        },
+        {
+          "id": "short",
+          "type": "test",
+          "label": "Tester à 2 minutes avec un seul onglet",
+          "requires": [
+            "take"
+          ],
+          "states": [
+            "accepted",
+            "diagnosing",
+            "reopened"
+          ],
+          "repeatable": true,
+          "variants": [
+            {
+              "requires": [],
+              "result": "Environnement simulé réinitialisé : à 2 min, envoi réussi, connexion conservée.",
+              "outcome": "info"
+            }
+          ]
+        },
+        {
+          "id": "long",
+          "type": "test",
+          "label": "Tester à 25 minutes avec un seul onglet",
+          "requires": [
+            "take"
+          ],
+          "states": [
+            "accepted",
+            "diagnosing",
+            "reopened"
+          ],
+          "repeatable": true,
+          "variants": [
+            {
+              "requires": [],
+              "result": "Environnement simulé réinitialisé : à 25 min, session expirée et saisie perdue.",
+              "outcome": "info"
+            }
+          ]
+        },
+        {
+          "id": "tabs",
+          "type": "test",
+          "label": "Comparer 3 onglets à 25 minutes",
+          "requires": [
+            "take"
+          ],
+          "states": [
+            "accepted",
+            "diagnosing",
+            "reopened"
+          ],
+          "repeatable": true,
+          "variants": [
+            {
+              "requires": [],
+              "result": "Même durée et même saisie : session expirée et saisie perdue. Le nombre d’onglets ne distingue pas ces résultats.",
+              "outcome": "info"
+            }
+          ]
+        },
+        {
+          "id": "transmit",
+          "type": "transfer",
+          "label": "Transmettre les résultats et la prochaine investigation",
+          "result": "Le comportement est documenté dans le modèle. La configuration et les journaux du service réel sont nécessaires pour poursuivre ; aucune correction serveur n’est établie.",
+          "requires": [
+            "take"
+          ],
+          "states": [
+            "accepted",
+            "diagnosing",
+            "reopened"
+          ],
+          "requires_message": true,
+          "return_status": "diagnosing",
+          "specialist_id": "support"
+        },
+        {
+          "id": "communicate",
+          "type": "communication",
+          "label": "Informer le demandeur",
+          "states": [
+            "accepted",
+            "diagnosing",
+            "reopened",
+            "resolved"
+          ],
+          "requires": [
+            "take"
+          ],
+          "requires_message": true,
+          "repeatable": true,
+          "result": "Votre message est reçu. Je reste disponible pour le prochain point de suivi."
+        },
+        {
+          "id": "note",
+          "type": "technical_note",
+          "label": "Ajouter une note interne",
+          "requires_message": true,
+          "repeatable": true
+        }
+      ]
+    }
+  ],
+  "correction_criteria": [
+    {
+      "id": "method",
+      "title": "Démarche et exactitude",
+      "applicable": true,
+      "expected": "Les résultats soutiennent une piste liée au temps dans le modèle ; ils ne prouvent pas une cause serveur. Distinguer test, contournement, correction et transmission."
+    },
+    {
+      "id": "evidence",
+      "title": "Traces et limites des preuves",
+      "applicable": true,
+      "expected": "Distinguer observations fournies, manipulations déclarées et preuves effectivement disponibles. Ne pas transformer un clic en réalisation. Respecter la chronologie des informations révélées."
+    },
+    {
+      "id": "communication",
+      "title": "Communication et suivi",
+      "applicable": true,
+      "expected": "Messages utiles, exacts, adaptés au destinataire ; prochaine étape et suivi, sans cause ni délai inventés."
+    }
+  ]
+}

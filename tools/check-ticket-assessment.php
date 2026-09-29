@@ -77,7 +77,7 @@ check(count($d['submissions'])===2 && $d['submissions'][0]===$frozen,'Resubmissi
 check(count(array_filter($d['history'],fn($h)=>$h['operation']==='reopen' && $h['reason']==='Compléter les preuves'))===1,'Reopening reason retained');
 check(count(array_filter($d['history'],fn($h)=>isset($h['correction'])))===3,'Published and draft correction revisions retained');
 foreach(['=SUM(A1:A2)',' +CMD','@x',"\t=1",'-1'] as $v){check(str_starts_with(Assessment::csvCell($v),"'"),'CSV formula injection neutralized');}
-foreach(glob(__DIR__.'/templates/patadesk/*-v2.json') as $file){$scenario=json_decode(file_get_contents($file),true);check(ScenarioValidator::validate($scenario)===$scenario,'New SPOPI scenario validates: '.basename($file));}
+foreach(glob(__DIR__.'/templates/patadesk/SPOPI-*-v4.json') as $file){$scenario=json_decode(file_get_contents($file),true);check(ScenarioValidator::validate($scenario)===$scenario,'New SPOPI scenario validates: '.basename($file));}
 // Exercise the actual start path with multiple assignments sharing a scenario.
 final class AssessmentStartDb {
     public string $prefix='custom_'; public int $insert_id=0;

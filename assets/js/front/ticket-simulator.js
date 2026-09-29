@@ -247,11 +247,12 @@
       box.append(status,retry,discard); parent.append(box); sync.notify();
     }
     evidencePanel(parent, t) {
-      const box=el('details'); box.append(el('summary', `Traces pédagogiques — ${t.optional ? 'extension facultative' : 'ticket obligatoire'}`)); parent.append(box);
-      box.append(el('p','Manipulations extérieures déclarées par l’élève, à vérifier par l’enseignant. Les références de fichiers restent du texte.'));
+      const box=el('details'); box.open=!!t.trace_required?.length; box.append(el('summary', `Compte rendu de l’exercice — ${t.optional ? 'facultatif' : 'à compléter'}`)); parent.append(box);
+      box.append(el('p','Décrivez les faits, décisions et échanges de cet entraînement. Renseignez les éléments demandés par le scénario. Pour une manipulation réalisée dans l’environnement de cours, indiquez les résultats et les références des preuves.'));
       const labels={context:'Contexte et reformulation',information:'Informations recherchées / manquantes',initial_response:'Réponse initiale et délai justifié',orientation:'Orientation : destinataire, motif et informations transmises',symptom:'Symptôme et reproduction',hypothesis:'Hypothèse et test réalisé',observed:'Résultat observé',correction:'Correction réalisée',verification:'Vérification après correction',proof:'Preuves textuelles / références de fichiers',reflection:'Bilan personnel court'};
       const inputs={};
       Object.entries(labels).forEach(([key,label])=>{
+        if(t.trace_required?.length && !t.trace_required.includes(key) && !t.evidence?.[key]) return;
         if(this.a.read_only) { if(t.evidence?.[key]) box.append(el('strong',label),el('pre',t.evidence[key])); }
         else inputs[key]=this.remember(field(box,label,t.evidence?.[key]||'',true),'evidence:'+key);
       });
@@ -262,7 +263,11 @@
           await this.mutate('/evidence','PATCH',values);
           this.clearSubmitted('evidence:',values,scope);
         },this.root));
-        if(['qualified','oriented'].includes(this.a.completion_status)) box.append(button('Terminer cet exercice',()=>this.mutate('/finish-exercise','POST',{}),this.root));
+        if(['qualified','oriented','documented'].includes(this.a.completion_status)) {
+          const finish=button('Terminer cet exercice',()=>this.mutate('/finish-exercise','POST',{}),this.root);
+          finish.disabled=!!(t.trace_missing?.length || t.qualification_missing?.length || t.exercise_completed);
+          box.append(el('p','Pour terminer : enregistrez la qualification et les rubriques demandées dans ce compte rendu. Le bouton devient disponible lorsque ces éléments sont enregistrés.'),finish);
+        }
       }
       box.append(el('p',`Traces exigées manquantes : ${(t.trace_missing||[]).map(k=>traceLabels[k]||k).join(', ')||'aucune'}. Leur présence ne valide pas leur pertinence.`));
     }
@@ -270,7 +275,7 @@
       const a=this.a.assessment;
       if(!a || !a.state) return;
       const box=el('section',undefined,'ouinpo-ticket-notice'); parent.append(box);
-      box.append(el('h3',`${a.mode==='graded'?'Évaluation notée':'Entraînement'} — ${a.label||''}`),el('p',a.mode==='graded' ? `Remise et correction : ${stateNames[a.state]}.` : `Progression pédagogique : ${this.a.path_completed?'parcours terminé':'parcours en cours'}. Aucune remise notée attendue.`),el('p',`Ouverture : ${dateLabel(a.opens_at,'immédiate')} ; échéance : ${dateLabel(a.due_at,'aucune')} ; ${a.attempts} tentative(s). Retard : ${a.late_policy==='flag'?'remise signalée':'interdit'}.`),el('p',`Aides autorisées : indices ${a.hints?'oui':'non'}, conseils IA ${a.ai_advice?'oui':'non'}, dialogues IA ${a.ai_dialogue?'oui':'non'}.`));
+      box.append(el('h3',`${a.mode==='graded'?'Évaluation notée':'Entraînement'} — ${a.label||''}`),el('p',a.mode==='graded' ? `Remise et correction : ${stateNames[a.state]}.` : `Progression pédagogique : ${this.a.path_completed?'parcours terminé':'parcours en cours'}. Aucune remise notée attendue.`),el('p',`Ouverture : ${dateLabel(a.opens_at,'immédiate')} ; échéance : ${dateLabel(a.due_at,'aucune')} ; ${a.attempts} tentative(s). Retard : ${a.late_policy==='flag'?'remise signalée':'interdit'}.`),el('p',`Aides autorisées : indices ${a.hints?'oui':'non'}, évaluation IA ${a.ai_advice?'oui':'non'}, dialogues avec les personnages disponibles indépendamment des aides.`));
       if(a.mode!=='graded') {
         if(!this.a.teacher_view && this.a.path_completed && a.attempts>1) box.append(button('Nouvelle tentative d’entraînement',async()=>{
           const next=await api(`/assignments/${this.a.assignment_id}/attempts`,'POST',{next:true});this.a=await api('/attempts/'+next.id);this.ticketId=this.a.tickets[0]?.id;this.render();
@@ -474,7 +479,7 @@
           output.append(
             el(
               "p",
-              "Demande envoyée au spécialiste. Utilisez « Recevoir la réponse et reprendre » pour recevoir sa réponse prédéfinie ; elle apparaîtra dans Conversation.",
+              "Demande envoyée au spécialiste. Utilisez « Recevoir la réponse et reprendre » pour recevoir sa réponse scriptée ; elle apparaîtra dans Conversation.",
             ),
           );
         results.forEach((e) =>
@@ -512,7 +517,7 @@
           async () => {
             const progress = el(
               "p",
-              "SegFault prépare les conseils du bilan…",
+              "Préparation du bilan et de l’évaluation rédactionnelle…",
               "ouinpo-ticket-notice",
             );
             header.append(progress);
@@ -541,9 +546,12 @@
       root.append(header);
       this.draftStatus(root);
       this.assessmentPanel(root).catch((e) => error(root, e));
-      root.append(el('p', 'La console compare du texte à une référence sans exécuter le programme. Un écart ne démontre pas que votre programme est incorrect.'));
-      if (this.a.priority_policy) root.append(el('h4', 'Grille de priorité du scénario'), el('pre', this.a.priority_policy));
-      if (this.a.service_agreement) root.append(el('h4', 'Engagements de service'), el('pre', this.a.service_agreement));
+        root.append(el('p', 'Entraînement à la gestion des tickets. La fin du parcours atteste des étapes enregistrées ; elle ne valide pas la qualité du travail. La correction pédagogique figure dans le bilan.'));
+      const reference = el('details');
+      reference.append(el('summary', 'Matrice et engagements de service'));
+      if (this.a.priority_policy) reference.append(el('h4', 'Grille de priorité'), el('pre', this.a.priority_policy));
+      if (this.a.service_agreement) reference.append(el('h4', 'Engagements de service'), el('pre', this.a.service_agreement));
+      root.append(reference);
       if (!this.a.read_only)
         root.append(
           el(
@@ -556,7 +564,7 @@
       root.append(
         el(
           "p",
-          `Objectif du parcours : ${{qualified:'qualifier',oriented:'orienter et documenter',closed:'clôturer',resolved:'résoudre'}[this.a.completion_status]} les tickets obligatoires. Parcours ${this.a.path_completed ? "terminé" : "en cours"} — cela ne vaut pas validation pédagogique.`,
+          `Objectif du parcours : ${{documented:'documenter le travail demandé sur',qualified:'qualifier',oriented:'orienter et documenter',closed:'clôturer',resolved:'résoudre'}[this.a.completion_status]} les tickets obligatoires. Parcours ${this.a.path_completed ? "terminé" : "en cours"} — cela ne vaut pas validation pédagogique.`,
         ),
       );
       if (this.a.read_only)
@@ -646,7 +654,6 @@
         queue.append(el("p", "Aucun ticket pour ces filtres."));
       const t = this.a.tickets.find((x) => x.id === this.ticketId);
       if (!t) return;
-      this.evidencePanel(main, t);
       if (!this.a.read_only && this.a.assessment?.mode !== 'graded')
         main.append(
           button(
@@ -681,7 +688,7 @@
         intake.append(
           el(
             "p",
-            "Reformulez la demande sans inventer les informations absentes. Indiquez « à confirmer » si nécessaire. Les questions sont préparées ici ; pour les poser, utilisez les actions d’échange ou le dialogue IA s’il est activé.",
+            "Reformulez la demande sans inventer les informations absentes. Indiquez « à confirmer » si nécessaire. Pour obtenir des précisions, choisissez une question dans Échanges et actions.",
           ),
         );
         const inputs = {};
@@ -728,6 +735,7 @@
         main.append(intake);
       }
       Object.entries(t.fields).forEach(([k, v]) => {
+        if (k === 'it_service') return;
         facts.append(
           el(
             "dt",
@@ -736,7 +744,7 @@
               category: "Catégorie",
               application: "Application",
               sla: "SLA fictif",
-              assignee: "Assignation",
+              assignee: "Affectation",
               impact: "Impact",
               nature: "Nature de la demande",
               priority_justification: "Justification de priorité",
@@ -750,7 +758,7 @@
           ),
           el(
             "dd",
-            k === "nature"
+            k === 'assignee' ? (t.assignee_label || v || 'Non attribué') : k === "nature"
               ? {
                   incident: "Incident",
                   service: "Assistance / service",
@@ -800,44 +808,46 @@
           ["urgency", "Urgence"],
           ["priority", "Priorité"],
           ["priority_justification", "Justification de la priorité"],
-          ["it_service", "Service informatique"],
-          ["assignee", "Technicien / groupe fictif"],
+          ["assignee", "Affectation"],
         ]) {
+          const categoryOptions = this.a.category_options || {};
           const choices = {
+            category: Object.keys(categoryOptions).map(value => [value, value]),
+            subcategory: (categoryOptions[inputs.category?.value || t.fields.category] || []).map(value => [value, value]),
+            assignee: [["", "Non attribué"], ["Vous", "Vous"]],
             nature: [
               ["incident", "Incident"],
               ["service", "Assistance / service"],
               ["evolution", "Évolution"],
             ],
             impact: [
-              ["Faible", "Faible — une personne, gêne limitée"],
-              ["Moyen", "Moyen — plusieurs personnes ou un service touché"],
+              ["Faible", "Faible — gêne limitée, activité possible"],
+              ["Moyen", "Moyen — équipe ou fonction importante dégradée"],
               [
-                "Élevé",
-                "Élevé — activité critique ou nombreux utilisateurs touchés",
+                "Fort",
+                "Fort — activité essentielle bloquée ou conséquences majeures",
               ],
             ],
             urgency: [
               ["Faible", "Faible — peut attendre"],
               ["Moyenne", "Moyenne — à traiter rapidement"],
-              ["Élevée", "Élevée — blocage immédiat ou échéance proche"],
+              ["Forte", "Forte — conséquence importante imminente"],
             ],
             priority: [
-              ["Basse", "Basse"],
-              ["Normale", "Normale"],
-              ["Haute", "Haute"],
-              ["Critique", "Critique"],
+              ["P1", "P1 — mobilisation prioritaire"],
+              ["P2", "P2 — traitement accéléré"],
+              ["P3", "P3 — traitement planifié"],
             ],
           }[k];
-          const value = t.fields[k] || "";
+          const value = drafts.get(this.draftKey(`qualify:${k}`)) ?? t.fields[k] ?? "";
           if (choices) {
-            const options = [
+            const options = k === 'assignee' ? [...choices] : [
               ["", "Choisir…"],
               ["À qualifier", "À qualifier"],
               ...choices,
             ];
             if (!options.some(([id]) => id === value)) {
-              options.push([value, `${value} (valeur existante)`]);
+              options.push([value, k === 'assignee' ? (t.assignee_label || `${value} (valeur existante)`) : `${value} (valeur existante)`]);
             }
             inputs[k] = select(form, l, options, value);
           } else {
@@ -851,10 +861,28 @@
           }
           this.remember(inputs[k], `qualify:${k}`);
         }
+        const updateSubcategories = () => {
+          const options = [["", "Choisir…"], ...(this.a.category_options?.[inputs.category.value] || []).map(value => [value, value])];
+          inputs.subcategory.replaceChildren(...options.map(([value, label]) => {
+            const option = el('option', label); option.value = value; return option;
+          }));
+          inputs.subcategory.value = '';
+          drafts.set(this.draftKey('qualify:subcategory'), '');
+          this.sync?.schedule();
+        };
+        inputs.category.addEventListener('change', updateSubcategories);
+        // Let students consume an old service draft instead of stranding it behind the simplified form.
+        if (drafts.has(this.draftKey('qualify:it_service'))) {
+          inputs.it_service = this.remember(field(form, 'Ancien brouillon de service à enregistrer', '', false), 'qualify:it_service');
+        }
+        if (t.assignment_waiting || !['', 'Vous'].includes(t.fields.assignee || '')) {
+          inputs.assignee.disabled = true;
+          form.append(el('p', `Affectation actuelle : ${t.assignee_label || t.fields.assignee}. Le scénario gère le retour de cette transmission.`));
+        }
         form.append(
           el(
             "p",
-            "La nature décrit la demande ; la catégorie décrit le domaine technique. Justifiez la priorité en croisant impact, urgence et SLA. Enregistrez votre qualification avant de résoudre.",
+            "La nature décrit la demande ; la catégorie décrit le domaine technique. Justifiez la priorité avec la matrice impact / urgence ; les délais dépendent du contrat fourni. Enregistrez votre qualification avant de résoudre.",
           ),
         );
         form.append(
@@ -865,7 +893,7 @@
                 "",
                 "PATCH",
                 Object.fromEntries(
-                  Object.entries(inputs).map(([k, v]) => [k, v.value]),
+                  Object.entries(inputs).filter(([, v]) => !v.disabled).map(([k, v]) => [k, v.value]),
                 ),
               ),
             root,
@@ -907,9 +935,9 @@
         el(
           "p",
           t.exercise_completed || (this.a.completion_status==='resolved' && ['resolved','closed'].includes(t.status)) || (this.a.completion_status==='closed' && t.status==='closed')
-            ? `Objectif pédagogique atteint pour ce ticket. Aucune étape technique supplémentaire exigée.${this.a.assessment?.mode==='graded' && this.a.assessment.state==='working' ? ' Le travail reste à remettre dans la section Évaluation notée.' : ''}`
-            : ['qualified','oriented'].includes(this.a.completion_status)
-              ? 'Complétez la qualification et les traces demandées, puis utilisez « Terminer cet exercice ». La résolution technique n’est pas exigée pour cet objectif.'
+            ? `Parcours terminé pour ce ticket. La pertinence du travail reste à apprécier dans la correction pédagogique.${this.a.assessment?.mode==='graded' && this.a.assessment.state==='working' ? ' Le travail reste à remettre dans la section Évaluation notée.' : ''}`
+            : ['qualified','oriented','documented'].includes(this.a.completion_status)
+              ? (next?.type==='take' ? 'Commencez par « Prendre en charge » dans les actions ci-dessous. Puis échangez avec le demandeur, enregistrez la qualification et complétez le compte rendu de l’exercice.' : 'Choisissez vos échanges dans Échanges et actions, enregistrez la qualification, puis complétez Mon travail et cliquez sur « Terminer cet exercice ». Aucune résolution technique à réaliser.')
             : next
             ? `Prochaine étape proposée : ${next.label}.`
             : t.qualification_missing?.length
@@ -917,84 +945,29 @@
               : "Choisissez une action ou un test disponible ci-dessous. Les étapes proposées dépendent du scénario.",
         ),
       );
-      if (
-        t.ai_recipients?.length &&
-        !this.a.read_only &&
-        t.status !== "closed"
-      ) {
-        const chat = el("div", "", "ouinpo-ticket-action");
-        chat.append(
-          el("h4", "Dialoguer avec un interlocuteur IA"),
-          el(
-            "p",
-            "Simulation : ces échanges sont conservés dans Conversation et le bilan. Ils ne remplacent pas les actions, tests et validations du scénario. N’indiquez pas de données personnelles réelles.",
-          ),
-        );
-        const recipient = select(
-          chat,
-          "Interlocuteur",
-          t.ai_recipients.map((r) => [r.id, r.label]),
-          t.ai_recipients[0].id,
-        );
-        const message = field(chat, "Votre question ou message", "", true);
-        this.remember(recipient, "dialogue:recipient");
-        this.remember(message, "dialogue:message");
-        message.maxLength = 3000;
-        chat.append(
-          button(
-            "Envoyer à l’interlocuteur IA",
-            async () => {
-              const progress = el("p", "L’interlocuteur prépare sa réponse…");
-              chat.append(progress);
-              try {
-                await this.mutate("/dialogue", "POST", {
-                  recipient: recipient.value,
-                  message: message.value,
-                });
-              } finally {
-                progress.remove();
-              }
-            },
-            root,
-          ),
-        );
-        main.append(chat);
-      }
       const supportButtons = el("div", "", "ouinpo-ticket-tabs");
       const supportPanels = el("div");
       main.append(supportButtons, supportPanels);
       for (const tab of [
-        "Actions",
         "Conversation",
+        "Actions",
         "Ressources",
         "Notes",
+        "Mon travail",
         "Historique",
       ]) {
-        const support = ["Ressources", "Notes", "Historique"].includes(tab);
         const panel = el("section", "", "ouinpo-ticket-panel");
-        panel.append(
-          el("h4", tab === "Actions" ? "Actions et tests disponibles" : tab),
-        );
-        if (support) {
-          panel.hidden = this.supportPanel !== tab;
-          const toggle = button(
-            tab,
-            () => {
-              const open = panel.hidden;
-              panel.hidden = !open;
-              toggle.setAttribute("aria-expanded", String(open));
-              this.supportPanel = open ? tab : null;
-              if (open) {
-                panel.setAttribute("tabindex", "-1");
-                panel.focus();
-              }
-            },
-            root,
-          );
-          toggle.setAttribute("aria-expanded", String(!panel.hidden));
-          supportButtons.append(toggle);
-          supportPanels.append(panel);
-        } else main.append(panel);
+        const label = tab === "Actions" ? "Échanges et actions" : tab;
+        panel.append(el("h4", label));
+        panel.hidden = this.tab !== tab;
+        const toggle = button(label, () => {
+          this.tab = tab;
+          this.render();
+        }, root);
+        toggle.setAttribute("aria-pressed", String(!panel.hidden));
+        supportButtons.append(toggle);
+        supportPanels.append(panel);
+        if (tab === "Mon travail") { this.evidencePanel(panel, t); continue; }
         if (["Conversation", "Historique", "Notes"].includes(tab)) {
           const allowed =
             tab === "Conversation"
@@ -1010,9 +983,14 @@
               : tab === "Notes"
                 ? ["technical_note"]
                 : null;
+          const conversationAfter = Math.max(
+            Number(t.conversation_after || 0),
+            ...this.a.events.filter(e => e.ticket_key === t.id && e.event_type === "ticket_reset").map(e => Number(e.id)),
+          );
           const events = this.a.events.filter(
             (e) =>
               e.ticket_key === t.id &&
+              (tab !== "Conversation" || Number(e.id) > conversationAfter) &&
               (!allowed || allowed.includes(e.event_type)),
           );
           if (!events.length)
@@ -1020,7 +998,9 @@
               el(
                 "p",
                 tab === "Conversation"
-                  ? t.description
+                  ? conversationAfter > 0
+                    ? "Aucun échange depuis la remise à zéro. Les échanges précédents restent consultables dans Historique."
+                    : t.description
                   : "Aucune trace pour le moment.",
               ),
             );
@@ -1103,7 +1083,7 @@
               card.append(
                 el(
                   "p",
-                  "Action du scénario : réponse prédéfinie. Pour un échange libre avec l’IA, utilisez « Dialoguer avec un interlocuteur IA » lorsqu’il est proposé.",
+                  "Rédigez votre message. La réponse scriptée sera disponible avec « Recevoir la réponse et reprendre ».",
                 ),
               );
             if (a.specialist)
@@ -1138,7 +1118,7 @@
                 button(
                   a.type === "resolve"
                     ? "Envoyer le compte rendu et résoudre"
-                    : "Effectuer cette action",
+                    : a.label,
                   () =>
                     this.mutate(
                       "/actions/" + a.id,
@@ -1159,7 +1139,7 @@
             panel.prepend(
               el(
                 "p",
-                "Tests simulés : la comparaison de l’extrait avec une correction attendue n’exécute pas le code. Toute modification invalide les tests liés à cet extrait.",
+                "Chaque test proposé effectue une vérification dans la simulation. Lisez son résultat et consignez ce qu’il permet de conclure avant de poursuivre.",
               ),
             );
             Object.entries(t.tests).forEach(([id, r]) => {
@@ -1322,7 +1302,7 @@
     guide.append(
       el(
         "p",
-        "Important : utilisez PataDesk dans un seul onglet du navigateur. N’ouvrez pas la même tentative dans plusieurs onglets ou fenêtres : les versions peuvent se décaler et vos brouillons ne sont pas partagés. Actions, échanges et tests sont réunis dans Traiter le ticket ; Ressources, Notes et Historique se déplient sur la même page.",
+        "Important : utilisez PataDesk dans un seul onglet du navigateur. N’ouvrez pas la même tentative dans plusieurs onglets ou fenêtres : les versions peuvent se décaler et vos brouillons ne sont pas partagés. Les boutons Conversation, Échanges et actions, Ressources, Notes, Mon travail et Historique ouvrent les panneaux du ticket.",
         "ouinpo-ticket-notice",
       ),
     );
@@ -1344,27 +1324,27 @@
       ],
       [
         "Interroger et investiguer",
-        "Posez les questions proposées et consultez les éléments disponibles. Après une demande, utilisez Recevoir la réponse et reprendre. Certaines actions débloquent des ressources supplémentaires.",
+        "Dans Échanges et actions, choisissez une action puis rédigez votre message. Recevez la réponse scriptée et retrouvez les échanges dans Conversation. Complétez vos traces dans Mon travail. L’IA intervient uniquement dans l’évaluation.",
       ],
       [
-        "Lire et corriger le code",
-        "Dans Ressources, ouvrez le fichier révélé. Si le professeur l’autorise, ouvrez la console de correction, modifiez l’extrait puis cliquez sur Enregistrer mon code. Enregistrez avant de changer d’onglet. Votre copie est personnelle.",
+        "Consulter le dossier",
+        "Dans Ressources, lisez les documents disponibles pour comprendre la demande. Ce sont des éléments de contexte : aucune programmation ou intervention extérieure n’est demandée dans les entraînements autonomes.",
       ],
       [
         "Tester",
-        "Dans Tests, lancez les vérifications proposées et lisez leur résultat. Après chaque modification du code, enregistrez puis relancez le test. Il s’agit de tests pédagogiques simulés.",
+        "Si le scénario demande une vérification, lancez le test simulé proposé et consignez son résultat. Ne confondez pas une affirmation de l’interlocuteur avec un résultat enregistré par le moteur.",
       ],
       [
         "Contacter un spécialiste",
-        "Dans Actions et tests disponibles, choisissez une demande au spécialiste et rédigez un message précis : symptômes, investigations et question. Recevez ensuite sa réponse pour reprendre le traitement. Les échanges restent visibles dans Conversation.",
+        "Dans Échanges et actions, choisissez une demande au spécialiste et rédigez un message précis : symptômes, investigations et question. Recevez ensuite sa réponse pour reprendre le traitement. Les échanges restent visibles dans Conversation.",
       ],
       [
         "Documenter",
-        "Dans Notes, enregistrez vos observations techniques. Conversation rassemble les échanges ; Historique conserve les actions, tests et versions de code enregistrées pour vous et votre professeur.",
+        "Dans Notes, enregistrez vos observations et décisions. Conversation rassemble les échanges ; Historique conserve les actions et tests enregistrés pour vous et votre professeur.",
       ],
       [
         "Résoudre et clôturer",
-        "Dans Actions, documentez la cause ou l’analyse de la demande, les actions réalisées, les tests, le résultat et le message utilisateur. Selon la procédure du scénario, recevez ensuite la validation simulée du demandeur : une confirmation permet la clôture ; un retour négatif rouvre le ticket et demande de nouvelles vérifications. L’objectif affiché précise si le parcours se termine à la résolution ou à la clôture.",
+        "Si le scénario demande une résolution, dans Échanges et actions, documentez la cause ou l’analyse de la demande, les actions réalisées, les tests, le résultat et le message utilisateur. Selon la procédure du scénario, recevez ensuite la validation simulée du demandeur : une confirmation permet la clôture ; un retour négatif rouvre le ticket et demande de nouvelles vérifications. L’objectif affiché précise si le parcours se termine à la résolution ou à la clôture.",
       ],
     ].forEach(([title, text]) => {
       const item = el("li");
@@ -1375,7 +1355,7 @@
     guide.append(
       el(
         "p",
-        "Pour garder une trace de votre travail, utilisez Télécharger mon bilan (.md), en haut de la tentative. Enregistrez votre code et vos notes avant le téléchargement. SegFault propose une appréciation de vos réponses libres et des conseils à partir des traces. Cet avis IA est distinct de l’évaluation finale du professeur. La préparation peut prendre quelques instants ; si l’IA est indisponible, le bilan reste téléchargeable.",
+        "Pour garder une trace de votre travail, utilisez Télécharger mon bilan (.md), en haut de la tentative. Enregistrez vos saisies avant le téléchargement. Le correcteur IA apprécie vos réponses par critère à partir du périmètre, des faits de référence et des traces. Cet avis est distinct de la note du professeur et du statut de fin du parcours. Si l’IA est indisponible, le bilan reste téléchargeable et vous pouvez réessayer.",
       ),
     );
     guide.append(

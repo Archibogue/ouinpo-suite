@@ -1,0 +1,194 @@
+{
+  "format_version": 1,
+  "training_version": 4,
+  "title": "SPOPI — S1-13 — Vérifier les données affichées",
+  "description": "Dans le site de cours déjà fonctionnel, adapter la lecture/présentation des données et un contrôle JavaScript simple. Fournir les fichiers modifiés et les tests. Atelier proposé selon la progression annuelle ; utiliser les supports pratiques de la séance.",
+  "completion_status": "documented",
+  "priority_policy": "Matrice pédagogique SPOPI S1-03 v3. Colonnes urgence Faible / Moyenne / Forte. Impact Fort : P2 / P2 / P1 ; Moyen : P3 / P3 / P2 ; Faible : P3 / P3 / P2. P1 : traitement prioritaire et alerte du responsable ; P2 : traitement accéléré ; P3 : traitement planifié. Aucun délai contractuel ne découle de cette matrice.",
+  "service_agreement": "Aucun délai contractuel chiffré fourni. Annoncer une prochaine étape et un point de suivi sans garantir une heure de résolution.",
+  "users": [
+    {
+      "id": "user",
+      "label": "Demandeur SPOPI",
+      "service": "SPOPI"
+    }
+  ],
+  "specialists": [
+    {
+      "id": "support",
+      "label": "Octette — support applicatif DSIIR",
+      "service": "Applicatif"
+    },
+    {
+      "id": "manager",
+      "label": "Gérard Ticket — responsable du support",
+      "service": "DSIIR"
+    },
+    {
+      "id": "access",
+      "label": "Référent habilitations",
+      "service": "Accès"
+    }
+  ],
+  "resources": [],
+  "tickets": [
+    {
+      "id": "S113",
+      "title": "Vérifier les données affichées",
+      "description": "Un utilisateur signale un écart entre les données attendues et celles affichées sur le site fourni au cours.",
+      "requester_id": "user",
+      "fields": {
+        "nature": "",
+        "category": "",
+        "impact": "",
+        "urgency": "",
+        "priority": "",
+        "priority_justification": "",
+        "assignee": ""
+      },
+      "expected": {
+        "nature": "incident"
+      },
+      "reference_facts": "Je souhaite que la page affiche les enregistrements attendus et que le contrôle de saisie explique clairement un refus. Merci de vérifier les cas valides et invalides.\nVotre dossier est reçu pour examen. Les références de fichiers doivent être accompagnées des éléments permettant de vérifier la réalisation.",
+      "expected_solution": "Justifier avec les faits accessibles et identifier les inconnues. Aucune égalité de formulation exigée.",
+      "qualification_required": [],
+      "trace_required": [
+        "symptom",
+        "hypothesis",
+        "correction",
+        "verification",
+        "proof"
+      ],
+      "resources": [],
+      "visible_resources": [],
+      "guided": true,
+      "transitions": {
+        "new": [
+          "accepted"
+        ],
+        "accepted": [
+          "diagnosing",
+          "waiting_user",
+          "waiting_specialist",
+          "escalated",
+          "resolved"
+        ],
+        "diagnosing": [
+          "waiting_user",
+          "waiting_specialist",
+          "escalated",
+          "resolved"
+        ],
+        "waiting_user": [
+          "diagnosing"
+        ],
+        "waiting_specialist": [
+          "diagnosing"
+        ],
+        "escalated": [
+          "diagnosing"
+        ],
+        "resolved": [
+          "reopened",
+          "closed"
+        ],
+        "reopened": [
+          "diagnosing",
+          "waiting_user",
+          "waiting_specialist",
+          "resolved"
+        ],
+        "closed": []
+      },
+      "resolution_requires": [],
+      "resolution_tests": [],
+      "actions": [
+        {
+          "id": "take",
+          "type": "take",
+          "label": "Prendre en charge",
+          "states": [
+            "new"
+          ]
+        },
+        {
+          "id": "need",
+          "type": "question",
+          "label": "Préciser les attentes du demandeur",
+          "result": "Je souhaite que la page affiche les enregistrements attendus et que le contrôle de saisie explique clairement un refus. Merci de vérifier les cas valides et invalides.",
+          "requires": [
+            "take"
+          ],
+          "states": [
+            "accepted",
+            "diagnosing",
+            "reopened"
+          ],
+          "requires_message": true,
+          "return_status": "diagnosing"
+        },
+        {
+          "id": "review",
+          "type": "transfer",
+          "label": "Présenter les éléments au responsable",
+          "result": "Votre dossier est reçu pour examen. Les références de fichiers doivent être accompagnées des éléments permettant de vérifier la réalisation.",
+          "requires": [
+            "take"
+          ],
+          "states": [
+            "accepted",
+            "diagnosing",
+            "reopened"
+          ],
+          "requires_message": true,
+          "return_status": "diagnosing",
+          "specialist_id": "manager"
+        },
+        {
+          "id": "communicate",
+          "type": "communication",
+          "label": "Informer le demandeur",
+          "states": [
+            "accepted",
+            "diagnosing",
+            "reopened",
+            "resolved"
+          ],
+          "requires": [
+            "take"
+          ],
+          "requires_message": true,
+          "repeatable": true,
+          "result": "Votre message est reçu. Je reste disponible pour le prochain point de suivi."
+        },
+        {
+          "id": "note",
+          "type": "technical_note",
+          "label": "Ajouter une note interne",
+          "requires_message": true,
+          "repeatable": true
+        }
+      ]
+    }
+  ],
+  "correction_criteria": [
+    {
+      "id": "method",
+      "title": "Démarche et exactitude",
+      "applicable": true,
+      "expected": "Comparer données et affichage, tester les cas limites. Une comparaison textuelle au corrigé ne remplace pas l’exécution et les preuves."
+    },
+    {
+      "id": "evidence",
+      "title": "Traces et limites des preuves",
+      "applicable": true,
+      "expected": "Distinguer observations fournies, manipulations déclarées et preuves effectivement disponibles. Ne pas transformer un clic en réalisation. Respecter la chronologie des informations révélées."
+    },
+    {
+      "id": "communication",
+      "title": "Communication et suivi",
+      "applicable": true,
+      "expected": "Messages utiles, exacts, adaptés au destinataire ; prochaine étape et suivi, sans cause ni délai inventés."
+    }
+  ]
+}

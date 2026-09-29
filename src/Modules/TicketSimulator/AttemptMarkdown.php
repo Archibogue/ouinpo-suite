@@ -39,7 +39,7 @@ final class AttemptMarkdown
             '- Début : ' . self::text($attempt['started_at']) . ' UTC',
             '- Fin : ' . (!empty($attempt['ended_at']) ? self::text($attempt['ended_at']) . ' UTC' : 'Non terminée'),
             '- Tickets résolus ou clôturés : ' . $finished . '/' . count($view['tickets']), '',
-            '- Objectif travaillé : ' . (['qualified'=>'qualification documentée','oriented'=>'orientation documentée','closed'=>'clôture','resolved'=>'résolution'][$view['completion_status']] ?? $view['completion_status']) . ' des tickets obligatoires',
+            '- Objectif travaillé : ' . (['documented'=>'travail documenté','qualified'=>'qualification documentée','oriented'=>'orientation documentée','closed'=>'clôture','resolved'=>'résolution'][$view['completion_status']] ?? $view['completion_status']) . ' des tickets obligatoires',
             '- Parcours terminé : ' . ($view['path_completed'] ? 'oui' : 'non'),
             '- Appréciation pédagogique : à établir par l’enseignant ; la fin du parcours et les contrôles automatiques ne valident pas la compétence.', '',
             'Les tests sont simulés. La comparaison de code ne constitue pas une exécution réelle.', '',
@@ -85,11 +85,7 @@ final class AttemptMarkdown
             $lines[] = '';
             $lines[] = '### Possibilités dans PataDesk';
             $lines[] = '';
-            if ($ticket['ai_recipients']) {
-                $lines[] = 'Dialogue libre IA configuré avec : ' . self::text(implode(', ', array_column($ticket['ai_recipients'], 'label'))) . '. Les réponses IA sont des échanges simulés, pas des preuves de test ni des validations de résolution.';
-                $lines[] = '';
-            }
-            $lines[] = 'Simulation à actions prédéfinies : aucun terminal système, accès SQL libre, accès à une machine réelle ou environnement de production. La console permet seulement de modifier les extraits pédagogiques autorisés ; les tests sont simulés. Les échanges et leur historique sont enregistrés automatiquement.';
+            $lines[] = 'Échanges scriptés et tests simulés. Les messages rédigés par l’élève et les réponses du scénario restent dans l’historique. Les éventuelles manipulations dans l’environnement de cours sont demandées explicitement par le scénario et doivent être documentées. L’IA est réservée à l’évaluation du travail et de sa qualité rédactionnelle.';
             $lines[] = '';
             $readOnly = $attempt['status'] === 'archived' || $ticket['status'] === 'closed';
             $lines[] = $readOnly
