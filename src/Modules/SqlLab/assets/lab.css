@@ -1,0 +1,143 @@
+/* SQL Lab structure. Theme colours are overridden only inside the lab. */
+#osql {
+  --ol-paper: #f5f8fb;
+  --ol-surface: #fff;
+  --ol-ink: #172b40;
+  --ol-muted: #536579;
+  --ol-border: #bbcddd;
+  --ol-accent: #163f67;
+  --ol-accent-hover: #0c2e4e;
+  --ol-tint: #e2edf8;
+  --ol-danger: #98362c;
+  --ol-code-bg: #fff;
+  --ol-code-ink: #11263a;
+  --ol-radius: 8px;
+  color: var(--ol-ink);
+  background: var(--ol-paper);
+  border: 1px solid var(--ol-border);
+  border-radius: var(--ol-radius);
+  padding: clamp(12px, 2.5vw, 28px);
+  max-width: 1200px;
+  min-width: 0;
+  margin: 16px auto;
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+#osql, #osql * { box-sizing: border-box; }
+#osql .ol-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 22px; }
+#osql .ol-heading h2 { font: 700 clamp(24px, 3vw, 32px)/1.2 "Segoe UI", system-ui, sans-serif; color: var(--ol-ink); margin: 5px 0 10px; padding: 0; }
+#osql .ol-heading p { margin: 0; }
+#osql .ol-eyebrow { color: var(--ol-accent); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+#osql .ol-badge { flex-shrink: 0; border: 1px solid var(--ol-border); border-radius: 4px; background: var(--ol-surface); padding: 6px 10px; color: var(--ol-accent); font: 600 12px/1.5 Consolas, monospace; }
+#osql .ol-panel { background: var(--ol-surface); border: 1px solid var(--ol-border); border-radius: var(--ol-radius); padding: 16px; min-width: 0; }
+#osql .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin: 12px 0; }
+#osql .toolbar:first-child { margin-top: 0; }
+#osql .toolbar:last-child { margin-bottom: 0; }
+#osql .ol-workspace > .toolbar:first-child > label { flex: 1 1 320px; }
+#osql .ol-files { border-top: 1px dashed var(--ol-border); padding-top: 14px; }
+#osql label { display: block; color: var(--ol-ink); font-size: 13px; font-weight: 600; min-width: 0; }
+#osql select, #osql input, #osql button { font: 14px/1.4 "Segoe UI", system-ui, sans-serif; max-width: 100%; padding: 9px 12px; border: 1px solid var(--ol-border); border-radius: 4px; min-height: 40px; margin: 0; }
+#osql select, #osql input { background: var(--ol-surface); color: var(--ol-ink); }
+#osql label select { display: block; width: 100%; margin-top: 5px; }
+#osql input[type="file"] { display: block; width: 230px; padding: 5px; font-size: 12px; margin-top: 5px; }
+#osql input[type="file"]::file-selector-button { background: var(--ol-tint); color: var(--ol-ink); border: 1px solid var(--ol-border); border-radius: 3px; padding: 5px 8px; margin-right: 6px; cursor: pointer; }
+#osql button { background: var(--ol-accent); border-color: var(--ol-accent); color: #fff; cursor: pointer; font-weight: 600; text-transform: none; letter-spacing: normal; box-shadow: none; white-space: normal; }
+#osql button:hover { background: var(--ol-accent-hover); border-color: var(--ol-accent-hover); }
+#osql button.ol-secondary, #osql #ol-schema button { background: var(--ol-surface); color: var(--ol-accent); border-color: var(--ol-border); }
+#osql button.ol-secondary:hover, #osql #ol-schema button:hover { background: var(--ol-tint); border-color: var(--ol-accent); }
+#osql button.ol-danger { background: transparent; color: var(--ol-danger); border-color: var(--ol-danger); }
+#osql button.ol-danger:hover { background: var(--ol-danger); color: #fff; }
+#osql :is(button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--ol-accent); outline-offset: 3px; }
+#osql #ol-status { background: var(--ol-tint); border: 1px solid var(--ol-border); border-left: 4px solid var(--ol-accent); border-radius: 4px; padding: 11px 14px; min-height: 44px; font-size: 14px; overflow-wrap: anywhere; margin: 16px 0; }
+#osql .ol-section-heading { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 10px; }
+#osql .ol-section-heading label { font-size: 16px; }
+#osql .ol-section-heading span, #osql .ol-hint { font-size: 12px; color: var(--ol-muted); }
+#osql textarea { display: block; box-sizing: border-box; width: 100%; min-height: 260px; resize: vertical; font: 14px/1.7 Consolas, "Liberation Mono", monospace; tab-size: 2; padding: 16px; border: 1px solid var(--ol-border); border-radius: 4px; background: var(--ol-code-bg); color: var(--ol-code-ink); box-shadow: none; }
+#osql .ol-output { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); gap: 16px; margin-top: 16px; align-items: start; }
+#osql summary { font-size: 16px; font-weight: 700; cursor: pointer; }
+#osql h3, #osql .ol-teacher-panel h2 { font: 700 18px/1.4 "Segoe UI", system-ui, sans-serif; margin: 0 0 12px; color: var(--ol-ink); }
+#osql pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 Consolas, monospace; color: var(--ol-ink); background: var(--ol-paper); border: 1px solid var(--ol-border); border-radius: 3px; padding: 10px; margin: 8px 0 14px; }
+#osql #ol-schema button { text-align: left; width: 100%; }
+#osql .ol-scroll { overflow: auto; max-height: 400px; margin: 12px 0; }
+#osql table { border-collapse: collapse; background: var(--ol-surface); width: 100%; margin: 0; font-size: 13px; }
+#osql th, #osql td { padding: 9px 12px; border: 1px solid var(--ol-border); text-align: left; white-space: pre-wrap; max-width: 500px; overflow-wrap: anywhere; color: var(--ol-ink); }
+#osql th { background: var(--ol-tint); font-weight: 700; }
+#osql tbody tr:nth-child(even) { background: var(--ol-paper); }
+#osql .ol-teacher-panel { margin-top: 16px; }
+#osql .ol-teacher-panel p { font-size: 14px; }
+#osql .ol-teacher-panel input { display: block; width: min(100%, 520px); margin: 5px 0 12px; }
+#osql .ol-teacher-panel:empty { display: none; }
+@media (max-width: 700px) {
+  #osql .ol-heading, #osql .ol-section-heading { flex-direction: column; gap: 10px; }
+  #osql .ol-output { grid-template-columns: minmax(0, 1fr); }
+  #osql .ol-panel { padding: 12px; }
+  #osql .toolbar > label, #osql .toolbar > button, #osql .toolbar > select { width: 100%; flex: 1 1 100%; }
+  #osql input[type="file"] { width: 100%; }
+  #osql textarea { font-size: 16px; }
+}
+#osql .ol-audience { border: 1px solid var(--ol-border); border-radius: 4px; padding: 14px; margin: 16px 0; min-width: 0; }
+#osql .ol-audience legend { color: var(--ol-accent); font-weight: 700; padding: 0 6px; }
+#osql .ol-audience-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+#osql .ol-audience select { display: block; width: 100%; margin-top: 6px; min-height: 150px; }
+#osql .ol-audience input[type="search"] { width: 100%; margin: 6px 0; }
+#osql button:disabled { opacity: .55; cursor: not-allowed; }
+@media(max-width:850px) { #osql .ol-audience-grid { grid-template-columns: minmax(0,1fr); } }
+#osql .ol-inline-status { padding: 12px; border-left: 4px solid var(--ol-accent); background: var(--ol-tint); overflow-wrap: anywhere; }
+#osql .ol-inline-status:empty { display: none; }
+#osql .ol-session-source { padding: 10px; border: 1px dashed var(--ol-border); }
+/* Query results precede schema and both use the complete available width. */
+#osql .ol-output { display: flex; flex-direction: column; align-items: stretch; }
+#osql .ol-output > .ol-panel { width: 100%; }
+#osql { --ol-editor-size: 14px; --ol-line-digits: 1; }
+#osql .ol-code-editor { display: flex; align-items: stretch; min-width: 0; overflow: hidden; border: 1px solid var(--ol-border); border-radius: 4px; background: var(--ol-code-bg); }
+#osql .ol-gutter { position: relative; flex: 0 0 calc(var(--ol-line-digits) * 1ch + 32px); font: var(--ol-editor-size)/1.7 Consolas, "Liberation Mono", monospace; border-right: 1px solid var(--ol-border); }
+#osql #ol-lines { position: absolute; inset: 0; overflow: hidden; margin: 0; border: 0; border-radius: 0; padding: 16px 10px; color: var(--ol-code-ink); opacity: .65; background: transparent; box-shadow: none; text-align: right; white-space: pre; font: inherit; user-select: none; min-height: 0; }
+#osql #ol-lines::before, #osql #ol-lines::after { content: none; display: none; }
+#osql .ol-code-editor textarea { flex: 1 1 0; min-width: 0; border: 0; border-radius: 0; margin: 0; padding: 16px; white-space: pre; overflow: auto; font: var(--ol-editor-size)/1.7 Consolas, "Liberation Mono", monospace; }
+#osql .ol-code-editor:focus-within { outline: 2px solid var(--ol-accent); outline-offset: 2px; }
+#osql .ol-sql-error { padding: 14px; margin-top: 12px; border: 1px solid var(--ol-danger); border-left-width: 4px; background: var(--ol-surface); color: var(--ol-danger); overflow-wrap: anywhere; }
+#osql .ol-sql-error[hidden] { display: none; }
+#osql .ol-sql-error p { margin: 0 0 10px; }
+/* The public BSIO theme inserts a terminal caption on pre elements. Reserve
+   a real header area here, including when another theme adds that caption. */
+#osql #ol-schema pre { position: relative; padding: 3.2rem 16px 16px; min-height: 5rem; }
+#osql #ol-schema pre::before { content: "Définition SQL"; position: absolute; top: .7rem; left: 16px; right: 16px; padding: 0; border: 0; color: var(--ol-accent); font: 600 12px/1.3 Consolas, monospace; letter-spacing: .04em; transform: none; white-space: normal; }
+#osql #ol-schema pre::after { content: none; display: none; }
+@media(max-width:700px) { #osql { --ol-editor-size: 16px; } }
+@media(max-width:700px) { #osql #ol-schema pre { padding-top: 4rem; } }
+#osql .ol-completion { max-height: 240px; overflow: auto; margin-top: 8px; padding: 6px; border: 1px solid var(--ol-accent); border-radius: 4px; background: var(--ol-surface); }
+#osql .ol-completion[hidden], #osql .ol-naming-warning[hidden] { display: none; }
+#osql .ol-completion button { display: block; width: 100%; text-align: left; color: var(--ol-ink); background: var(--ol-surface); border: 0; border-radius: 2px; font: 14px/1.5 Consolas, monospace; }
+#osql .ol-completion button[aria-selected="true"], #osql .ol-completion button:hover { background: var(--ol-accent); color: #fff; }
+#osql .ol-naming-warning { padding: 12px; margin: 10px 0; border-left: 4px solid #c78b3a; background: var(--ol-tint); overflow-wrap: anywhere; }
+#osql .ol-editor-panel { position: relative; }
+#osql .ol-completion { position: absolute; z-index: 20; width: min(440px, calc(100% - 16px)); margin: 0; max-height: 220px; box-shadow: 0 5px 18px rgba(0,0,0,.18); }
+#osql .ol-session-form { margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--ol-border); }
+#osql .ol-session-form fieldset { min-width: 0; border: 1px solid var(--ol-border); padding: 14px; margin: 14px 0; }
+#osql .ol-session-form legend { color: var(--ol-accent); font-weight: 700; padding: 0 6px; }
+#osql .ol-session-form select { display: block; width: min(100%, 620px); margin: 6px 0 12px; }
+#osql .ol-audience-grid select { width: 100%; }
+#osql .ol-session-actions { min-width: 240px; }
+#osql .ol-session-actions button { margin: 3px; }
+#osql .ol-session-actions p { font-size: 12px; color: var(--ol-danger); }
+#osql .ol-session-works { margin-top: 24px; border-top: 2px solid var(--ol-border); padding-top: 18px; }
+#osql input[type="checkbox"] { display: inline-block; width: auto; min-height: 0; margin: 0 6px 0 0; }
+#osql [hidden] { display: none; }
+#osql #ol-sessions .ol-scroll, #osql .ol-session-works .ol-scroll { max-height: 600px; }
+
+/* Keep every object name and definition together in one grid cell. */
+#osql .ol-schema-panel { container-type: inline-size; }
+#osql #ol-schema { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+#osql .ol-schema-card { min-width: 0; break-inside: avoid; }
+#osql #ol-schema .ol-schema-card pre { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#osql #ol-schema .ol-schema-card button { white-space: normal; overflow-wrap: anywhere; }
+@container (min-width: 640px) { #osql #ol-schema { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 1040px) { #osql #ol-schema { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+#osql .ol-statement-result + .ol-statement-result { margin-top: 18px; }
+#osql .ol-statement-success { padding: 10px 12px; border-left: 3px solid var(--ol-accent, #225b43); background: var(--ol-surface, #f3f7f5); overflow-wrap: anywhere; }
+
+/* Export choices affect searches and text keys in the destination database. */
+#osql .ol-export-options { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--ol-border); }
+#osql .ol-export-options summary { cursor: pointer; font-weight: 600; }
+#osql .ol-export-options label { display: block; max-width: 46rem; margin-top: 12px; }
+#osql #ol-export-notes ul { margin: 6px 0 0; padding-left: 22px; }

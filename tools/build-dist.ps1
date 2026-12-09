@@ -70,6 +70,8 @@ New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
 Write-Host "Copie des fichiers..."
 
 $excludedRootItems = @(
+    ".agents",
+    "release-test",
     "vendor",
     "dist",
     "scripts",
@@ -179,6 +181,11 @@ Remove-Item (Join-Path $packageDir "packs\ouinpo-pack-test-*.json") -Force -Erro
 Remove-Item (Join-Path $packageDir "tools") -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $packageDir "scripts") -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $packageDir "dist") -Recurse -Force -ErrorAction SilentlyContinue
+
+New-Item -ItemType Directory -Force (Join-Path $packageDir tools) | Out-Null
+foreach ($check in @('check-sql-mysql-export.cjs', 'check-sql-lab-state.cjs', 'check-sql-worker-export.cjs')) {
+    Copy-Item (Join-Path $root ('tools/' + $check)) (Join-Path $packageDir tools)
+}
 
 # Le nettoyage ne doit jamais supprimer les fichiers Config.php legitimes des
 # librairies embarquees. Smalot PdfParser en a besoin pour le fallback PDF RAG.

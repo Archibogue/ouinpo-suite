@@ -110,6 +110,22 @@ if ($group_id) {
     }
 }
 
+// Count actual published deposits, including work handed in outside this class.
+// A single query keeps this check inexpensive for the whole class.
+$submission_counts = [];
+if ($members) {
+    $member_ids_sql = implode(',', array_map('intval', array_keys($members)));
+    $submission_rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT post_author, COUNT(*) AS total FROM {$wpdb->posts}
+         WHERE post_type = %s AND post_status = %s
+         AND post_author IN ({$member_ids_sql}) GROUP BY post_author",
+        'ouinpo_submission', 'publish'
+    ));
+    foreach ((array) $submission_rows as $submission_row) {
+        $submission_counts[(int) $submission_row->post_author] = (int) $submission_row->total;
+    }
+}
+
 $levels = $wpdb->get_results("SELECT id, label FROM {$tbl_levels} ORDER BY sort_order ASC, id ASC");
 $levels_map = [];
 foreach ($levels as $l) $levels_map[intval($l->id)] = $l->label;
@@ -181,6 +197,7 @@ settings_errors('ouinpo_assign');
 
       <div>
         <h3>Membres de la classe</h3>
+        <p class="description">* Compte désactivé ou non approuvé (statut indiqué sous le nom). Les dépôts comptent les fichiers rendus avec ce compte, toutes classes confondues, hors brouillons et corbeille. Ils ne comprennent pas les exercices ni les devoirs en ligne.</p>
         <form method="post">
           <?php wp_nonce_field('ouinpo_assign_form','ouinpo_assign_nonce'); ?>
           <input type="hidden" name="group_id" value="<?php echo intval($group_id); ?>">
@@ -191,6 +208,7 @@ settings_errors('ouinpo_assign');
                 <th class="ouinpo-admin-col-remove">Retirer</th>
                 <th>Élève</th>
                 <th>E-mail</th>
+                <th>Dépôts rendus</th>
                 <th class="ouinpo-admin-col-override">Niveau surchargé</th>
               </tr>
             </thead>
@@ -201,13 +219,28 @@ settings_errors('ouinpo_assign');
               if (!isset($members[$u->ID])) continue;
               $has_member = true;
               $override = intval($members[$u->ID]);
+              $account_status = (string) get_user_meta((int) $u->ID, 'account_status', true);
+              $account_flagged = $account_status !== '' && $account_status !== 'approved';
+              $account_labels = [
+                  'inactive' => 'Compte désactivé',
+                  'awaiting_admin_review' => 'En attente de validation',
+                  'awaiting_email_confirmation' => 'E-mail non confirmé',
+                  'rejected' => 'Compte refusé',
+              ];
+              $submission_count = $submission_counts[(int) $u->ID] ?? 0;
             ?>
               <tr>
                 <td class="ouinpo-admin-cell-centered">
                   <label><input type="checkbox" name="remove_users[]" value="<?php echo intval($u->ID); ?>"></label>
                 </td>
-                <td><?php echo esc_html(\Ouinpo\Suite\Core\StudentName::format($u)); ?></td>
+                <td>
+                  <?php echo esc_html(\Ouinpo\Suite\Core\StudentName::format($u) . ($account_flagged ? ' *' : '')); ?>
+                  <?php if ($account_flagged): ?>
+                    <br><span class="description"><?php echo esc_html($account_labels[$account_status] ?? ('Compte non approuvé : ' . $account_status)); ?></span>
+                  <?php endif; ?>
+                </td>
                 <td><?php echo esc_html($u->user_email); ?></td>
+                <td><?php echo esc_html($submission_count > 0 ? $submission_count . ' dépôt(s) rendu(s)' : 'Aucun dépôt rendu'); ?></td>
                 <td>
                   <select name="override_level[<?php echo intval($u->ID); ?>]" class="ouinpo-admin-select-override">
                     <option value="">— (par défaut de la classe)</option>
@@ -220,7 +253,7 @@ settings_errors('ouinpo_assign');
                 </td>
               </tr>
             <?php endforeach; if (!$has_member): ?>
-              <tr><td colspan="4">Aucun élève dans cette classe.</td></tr>
+              <tr><td colspan="5">Aucun élève dans cette classe.</td></tr>
             <?php endif; ?>
             </tbody>
           </table>

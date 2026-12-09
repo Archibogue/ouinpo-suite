@@ -56,6 +56,7 @@ class Screen_Assessment_Builder {
         settings_errors('ouinpo_assessment_builder');
         ?>
         <h1 class="wp-heading-inline">Concepteur de devoirs</h1>
+        <a href="<?php echo esc_url(admin_url('admin.php?page=ouinpo-online')); ?>" class="page-title-action">Devoirs en ligne : modèles et sessions</a>
         <a href="<?php echo esc_url(admin_url('admin.php?page=ouinpo-assessments')); ?>" class="page-title-action">Voir les DS</a>
         <hr class="wp-header-end">
 

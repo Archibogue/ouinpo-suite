@@ -291,6 +291,14 @@ final class PagesSetup
             ];
         }
 
+        if (ModuleSettings::isEnabled('internships')) {
+            $pages['internships'] = [
+                'title' => 'Mon suivi de stage',
+                'slug' => 'suivi-de-stage',
+                'shortcode' => '[ouinpo_stages]',
+            ];
+        }
+
         if (ModuleSettings::isEnabled('projects')) {
             $pages['projects'] = [
                 'title' => 'Mes projets',

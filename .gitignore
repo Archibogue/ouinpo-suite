@@ -50,3 +50,4 @@ yarn.lock
 
 # Notes privées
 notes-privees/
+!/src/Modules/SegFault/plugin/libs/pdfparser/src/Smalot/PdfParser/Config.php

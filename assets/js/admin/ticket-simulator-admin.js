@@ -122,6 +122,101 @@
     expected_solution: "",
   });
   class Admin {
+    async batch(items, label, operation) {
+      if (this.batchRunning) return;
+      this.batchRunning = true;
+      const report = el('section');
+      const progress = el('p');
+      progress.setAttribute('role', 'status');
+      report.append(progress);
+      this.root.prepend(report);
+      // Prevent navigation and duplicate operations while requests are in flight.
+      const controls = [...this.root.querySelectorAll('button,input,select,textarea')];
+      const disabled = controls.map(control => control.disabled);
+      controls.forEach(control => { control.disabled = true; });
+      let succeeded = 0;
+      try {
+        for (const [index, item] of items.entries()) {
+          progress.textContent = `${label} : ${index + 1}/${items.length}…`;
+          try {
+            await operation(item);
+            succeeded++;
+            report.append(el('p', `${item.label} : terminé.`));
+          } catch (e) {
+            report.append(el('p', `${item.label} : ${e.message || 'échec'}`));
+          }
+        }
+      } finally {
+        this.root.querySelectorAll('button,input,select,textarea').forEach(control => {
+          if (!controls.includes(control)) control.disabled = false;
+        });
+        controls.forEach((control, index) => { control.disabled = disabled[index]; });
+        this.batchRunning = false;
+        progress.textContent = `${label} : ${succeeded}/${items.length} réussis. Les opérations réussies sont conservées.`;
+      }
+    }
+    bulkControls(scenarios, selected, refreshSelection) {
+      const panel = el('fieldset');
+      panel.append(el('legend', 'Actions sur les scénarios sélectionnés'));
+      const count = el('p');
+      const update = () => { count.textContent = `${selected.size} scénario(s) sélectionné(s)`; };
+      panel.append(count, button('Tout sélectionner', () => {
+        scenarios.forEach(s => selected.add(String(s.id))); refreshSelection(); update();
+      }, panel), button('Tout désélectionner', () => {
+        selected.clear(); refreshSelection(); update();
+      }, panel));
+      const targets = new Map();
+      const targetSummary = el('p', 'Aucune cible sélectionnée.');
+      const targetList = el('div');
+      const search = field(panel, 'Rechercher un élève (classes et sous-groupes inclus)');
+      panel.append(button('Afficher / rechercher les destinataires', async () => {
+        const available = await api('/targets?search=' + encodeURIComponent(search.value));
+        targetList.replaceChildren();
+        if (!available.length) targetList.append(el('p', 'Aucun destinataire accessible.'));
+        available.forEach(target => {
+          const key = `${target.type}:${target.id}`;
+          const wrap = el('label', target.label, 'ouinpo-ticket-checkbox');
+          const checkbox = el('input'); checkbox.type = 'checkbox'; checkbox.checked = targets.has(key);
+          checkbox.addEventListener('change', () => {
+            if (checkbox.checked) targets.set(key, target); else targets.delete(key);
+            targetSummary.textContent = targets.size ? `Destinataires : ${[...targets.values()].map(t => t.label).join(', ')}` : 'Aucune cible sélectionnée.';
+          });
+          wrap.prepend(checkbox); targetList.append(wrap, el('br'));
+        });
+      }, panel), targetSummary, button('Vider les destinataires', () => {
+        targets.clear(); targetList.replaceChildren(); targetSummary.textContent = 'Aucune cible sélectionnée.';
+      }, panel), targetList);
+      panel.append(el('p', 'Affectation en entraînement libre. Pour une évaluation avec dates, barème ou limites de tentatives, ouvrez le scénario.'));
+      const run = async (publish, assign) => {
+        const chosen = scenarios.filter(s => selected.has(String(s.id)));
+        const recipients = [...targets.values()];
+        if (!chosen.length) throw new Error('Sélectionnez au moins un scénario.');
+        if (assign && !recipients.length) throw new Error('Sélectionnez au moins un destinataire.');
+        await this.batch(chosen.map(s => ({label: s.title, scenario: s})), publish && assign ? 'Publication et affectation' : publish ? 'Publication' : 'Affectation', async ({scenario: s}) => {
+          let current = await api('/scenarios/' + s.id);
+          if (Number(current.revision) !== Number(s.revision)) throw new Error('Scénario modifié ailleurs : rechargez la liste avant de poursuivre.');
+          if (publish && current.status !== 'published') {
+            current = await api('/scenarios/' + s.id, 'PATCH', {definition: current.definition, status: 'published', revision: Number(s.revision)});
+            s.status = current.status; s.revision = current.revision; refreshSelection();
+          }
+          if (assign) {
+            if (current.status !== 'published') throw new Error('Publiez ce scénario ou utilisez « Publier et affecter ».');
+            const failures = [];
+            for (const target of recipients) {
+              try {
+                await api(`/scenarios/${s.id}/assignments`, 'POST', {type: target.type, target: String(target.id), active: true});
+              } catch (e) { failures.push(`${target.label} : ${e.message}`); }
+            }
+            if (failures.length) throw new Error(`Publié ; ${recipients.length - failures.length}/${recipients.length} affectations réussies. ${failures.join(' ; ')}`);
+          }
+          if (assign) selected.delete(String(s.id));
+          refreshSelection(); update();
+        });
+      };
+      panel.append(button('Publier la sélection', () => run(true, false), panel), button('Affecter la sélection', () => run(false, true), panel), button('Publier et affecter la sélection', () => run(true, true), panel));
+      update();
+      return {panel, update};
+    }
     async assessmentAssignment(scenarioId,parent,targets,scenario) {
       const box=el('details');box.append(el('summary','Créer une activité distincte : entraînement ou évaluation notée'));parent.append(box);
       const name=field(box,'Nom de l’activité');
@@ -227,7 +322,8 @@
         const loading=el('p','Chargement des scénarios et tentatives…');loading.setAttribute('role','status');this.root.append(loading);
         if (this.manage) {
           this.root.append(button('Remises, correction et export CSV',()=>this.results(),this.root));
-          const toolbar = el("div");
+          const toolbar = el("fieldset");
+          toolbar.disabled = true;
           toolbar.append(
             button(
               "Créer un scénario",
@@ -262,44 +358,56 @@
               this.root,
             ),
           );
-          const label = el("label", "Importer un scénario JSON");
+          const label = el("label", "Importer des scénarios JSON");
           const input = el("input");
           input.type = "file";
+          input.multiple = true;
           input.accept = ".json,application/json";
-          input.addEventListener("change", async () => {
-            try {
-              const f = input.files[0];
-              if (!f) return;
-              if (f.size > 1000000) throw new Error("Fichier limité à 1 Mo.");
-              const d = JSON.parse(await f.text());
-              if (
-                d.format_version !== 1 ||
-                !Array.isArray(d.tickets) ||
-                !Array.isArray(d.resources) ||
-                !Array.isArray(d.users) ||
-                !Array.isArray(d.specialists)
-              )
-                throw new Error("Format de scénario invalide.");
-              this.edit({ id: 0, status: "draft", revision: 0, definition: d });
-            } catch (e) {
-              error(this.root, e);
-            }
+          const importSummary = el('p', 'Un ou plusieurs fichiers JSON, 1 Mo maximum par fichier. Ne pas sélectionner le catalogue.');
+          const imported = new Set();
+          input.addEventListener('change', () => {
+            imported.clear();
+            importSummary.textContent = [...input.files].map(f => f.name).join(', ') || 'Aucun fichier sélectionné.';
           });
           label.append(input);
-          toolbar.append(label);
+          toolbar.append(label, importSummary, button('Importer en brouillons', async () => {
+            const files = [...input.files].filter(f => !imported.has(f));
+            if (!files.length) throw new Error('Sélectionnez des fichiers à importer. Les fichiers déjà importés ne seront pas recréés.');
+            if (files.length > 100) throw new Error('Sélectionnez au maximum 100 fichiers par import.');
+            await this.batch(files.map(f => ({label: f.name, file: f})), 'Import', async ({file}) => {
+              if (file.size > 1000000) throw new Error('Fichier limité à 1 Mo.');
+              const definition = JSON.parse(await file.text());
+              if (!definition || definition.format_version !== 1 || !['tickets','resources','users','specialists'].every(key => Array.isArray(definition[key]))) throw new Error('Format de scénario invalide (le catalogue ne s’importe pas).');
+              const record = await api('/scenarios', 'POST', {definition, status: 'draft', revision: 0});
+              imported.add(file);
+              scenarios.unshift(record); selected.add(String(record.id)); addRow(record); bulk.update();
+            });
+          }, this.root));
           this.root.append(toolbar);
           this.root.append(el("h2", "Mes scénarios"));
           const scenarios = await api("/scenarios");
           if(this.view!==view)return;
-          if(!scenarios.length)this.root.append(el('p','Aucun scénario accessible.'));
-          scenarios.forEach((s) => {
+          const selected = new Set();
+          const rows = new Map();
+          const refreshSelection = () => rows.forEach(({checkbox, open}, key) => {
+            checkbox.checked = selected.has(key);
+            const s = scenarios.find(s => String(s.id) === key);
+            open.textContent = `${s.title} · ${{published:'Publié',draft:'Brouillon',archived:'Archivé'}[s.status] || s.status} · v${s.revision}`;
+          });
+          const bulk = this.bulkControls(scenarios, selected, refreshSelection);
+          this.root.append(bulk.panel);
+          const scenarioList = el('div'); this.root.append(scenarioList);
+          const addRow = (s) => {
             const row = el("div", undefined, "ouinpo-ticket-admin-row");
+            const checkbox = el('input'); checkbox.type = 'checkbox'; checkbox.checked = selected.has(String(s.id));
+            checkbox.setAttribute('aria-label', 'Sélectionner ' + s.title);
+            checkbox.addEventListener('change', () => {
+              if (checkbox.checked) selected.add(String(s.id)); else selected.delete(String(s.id));
+              bulk.update();
+            });
+            const open = button(`${s.title} · ${{published:'Publié',draft:'Brouillon',archived:'Archivé'}[s.status] || s.status} · v${s.revision}`, async () => this.edit(await api('/scenarios/' + s.id)), this.root);
             row.append(
-              button(
-                `${s.title} · ${{published:'Publié',draft:'Brouillon',archived:'Archivé'}[s.status]||s.status} · v${s.revision}`,
-                async () => this.edit(await api("/scenarios/" + s.id)),
-                this.root,
-              ),
+              checkbox, open,
               button(
                 "Supprimer",
                 () => this.deleteScenario(s),
@@ -307,8 +415,12 @@
                 "ouinpo-ticket-delete",
               ),
             );
-            this.root.append(row);
-          });
+            rows.set(String(s.id), {checkbox, open});
+            if (this.batchRunning) row.querySelectorAll('button,input').forEach(control => { control.disabled = true; });
+            scenarioList.append(row);
+          };
+          scenarios.forEach(addRow);
+          toolbar.disabled = false;
         }
         this.root.append(el("h2", "Tentatives et observation"));
         if (window.OuinpoTicketing?.canDeleteAllAttempts) {

@@ -4,9 +4,31 @@ OuInPo Suite est un plugin WordPress destiné aux enseignants de NSI et de SNT.
 
 Il propose un ensemble d’outils pédagogiques pour organiser des exercices, suivre la progression des élèves, gérer des compétences du programme, préparer des devoirs, utiliser des flashcards, attribuer des badges et, si l’enseignant le souhaite, activer certaines fonctions d’assistance par IA.
 
+## Suivi des stages
+
+Activer **Suivi des stages** dans **OuInPo Suite → Réglages → Modules**, puis créer **Mon suivi de stage** dans **Pages & shortcodes**, ou insérer `[ouinpo_stages]` sur une page. Les élèves y rédigent leur compte rendu hebdomadaire de recherche et leur compte rendu d’activité quotidien en entreprise. Dans **OuInPo Suite → Suivi des stages**, les enseignants consultent les rendus par période, par classe ou par élève.
+
+Le tableau enseignant s’ouvre sur la dernière semaine terminée. Choisir une classe puis un élève pour lire ses CR, annoter une journée et enregistrer un retour **Lu** ou **À compléter**. Toute nouvelle transmission après ce retour signale la semaine **À relire**. Une demande de contact reste visible quelle que soit la semaine affichée.
+
+Dans son espace, l’élève renseigne son calendrier (recherche, confirmation, jours en entreprise et absences), tient son carnet de candidatures et sélectionne des activités, compétences et captures pour son bilan HTML imprimable.
+
+Le bilan de recherche affiche par exemple **5 rapports transmis / 10 semaines de recherche**, le nombre de semaines sans rapport et le nombre de semaines en retard. Il compte les semaines comportant au moins un jour de recherche du lundi au vendredi, hors absences et avant la date du stage trouvé (ou le début en entreprise). La semaine en cours est incluse dès le premier jour concerné ; le CR est à rendre le vendredi et les manquants deviennent des retards le lundi suivant. Les anciens retards restent visibles, y compris après le début du stage, avec des liens pour les compléter. Les CR hors calendrier ne gonflent pas le ratio. Le tableau professeur propose des filtres par étape, **CR manquant · semaine affichée**, **CR de recherche manquant · semaine affichée** et **En retard · toutes les semaines**. Les élèves n’ayant jamais ouvert leur suivi restent signalés « première visite à venir » : aucune semaine antérieure n’est inventée.
+
+Après avoir trouvé le stage, l’élève coche les démarches effectuées : **Intranet GeStage complété avec assurance**, **Convention téléchargée**, puis les trois signatures indépendantes **Professeur**, **Entreprise**, **Élève**. Ce suivi déclaratif est visible par l’enseignant ; il ne réalise aucune signature électronique. Le dossier est signalé incomplet si le stage commence avant la fin des démarches.
+
+Dans **Rappels aux élèves**, l’administrateur peut activer ou désactiver les deux courriels : vendredi à partir de **8 h** pour les CR encore attendus de la semaine, lundi à partir de **8 h** pour les CR manquants de la semaine précédente. Le fuseau est celui des réglages WordPress. Les jours futurs et les absences sont exclus ; aucun message n’est envoyé si tout est reçu. Les rappels sont activés par défaut, sauf désactivation explicite antérieure. Chaque rappel réussi est mémorisé par élève et par semaine ; un échec de messagerie peut être retenté lors du contrôle horaire suivant, le même jour. L’envoi repose sur `wp_mail` et WP-Cron : vérifier la messagerie du site et prévoir une tâche serveur déclenchant WP-Cron si le site reçoit peu de visites. Le plugin ne garantit pas une arrivée à 8 h précises ni la réception en boîte mail.
+
+L’accueil élève ouvre directement la recherche, avec le CR hebdomadaire et le carnet de candidatures. Une période est créée automatiquement à la première visite, en reprenant la date du plus ancien CR de recherche s’il existe. **J’ai trouvé mon stage** demande uniquement la date de confirmation. L’écran suivant permet de renseigner les dates et jours en entreprise, puis affiche l’attente du début du stage. Le premier jour en entreprise ouvre les CRA quotidiens, puis la fin du stage ouvre le bilan. **Historique** permet de retrouver et compléter les anciens CR, même après un changement d’étape.
+
+## SQL Lab intégré
+
+**Version 0.7.38-beta :** export MySQL/MariaDB insensible à la casse par défaut, corrections de conservation des données et des opérations asynchrones. [Détail des corrections, tests et mise à jour](docs/sql-lab-validation-0.7.38.md).
+
+Depuis la version 0.7.17-beta, activer le module **Ouinpo SQL Lab** dans les réglages de la suite, puis ajouter `[ouinpo_sql_lab]` à une page. Le tableau de bord enseignant se trouve dans **OuInPo Suite → SQL Lab**. Installation, droits, quotas et tests : [guide SQL Lab](docs/sql-lab.md).
+
 ## Statut
 
-Version 0.7.12-beta : PataDesk revient aux dialogues scriptés, avec 23 entraînements ciblés et globaux suivant la progression S1. L’IA évalue le travail et sa qualité rédactionnelle. Les catégories utilisent des menus liés ; l’affectation est simplifiée et les protections des brouillons sont conservées. Les contrôles automatisés et le parcours HTTP isolé passent ; la recette visuelle complète sur le site cible et la qualité de correction avec un fournisseur réel restent à vérifier. Détails : `docs/patadesk-dialogues-scriptes.md`.
+La version 0.7.40-beta réunit le suivi des stages, les correctifs d’export SQL Lab et le tri des élèves par nom dans Devoirs et rendus.
 
 Modules actifs par defaut sur une installation neuve : `exercises` et `flashcards`. Le module `exercises` est le socle et reste actif. Les autres modules, dont Gate, Submissions, SegFault, RechText et Projects, doivent etre actives volontairement depuis l'administration.
 

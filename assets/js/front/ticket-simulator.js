@@ -266,6 +266,18 @@
         if(['qualified','oriented','documented'].includes(this.a.completion_status)) {
           const finish=button('Terminer cet exercice',()=>this.mutate('/finish-exercise','POST',{}),this.root);
           finish.disabled=!!(t.trace_missing?.length || t.qualification_missing?.length || t.exercise_completed);
+          if (!t.exercise_completed && finish.disabled) {
+            box.open=true;
+            const warning=el('div',undefined,'ouinpo-ticket-notice');
+            warning.setAttribute('role','alert');
+            warning.append(el('p','Impossible de terminer cet exercice : complétez et enregistrez les éléments suivants.'));
+            const missing=el('ul');
+            const labels={nature:'Nature de la demande',category:'Catégorie',subcategory:'Sous-catégorie',impact:'Impact',urgency:'Urgence',priority:'Priorité',priority_justification:'Justification de la priorité',it_service:'Service informatique',assignee:'Affectation'};
+            (t.qualification_missing||[]).forEach(k=>missing.append(el('li',`Qualification : ${labels[k]||k}`)));
+            (t.trace_missing||[]).forEach(k=>missing.append(el('li',`Compte rendu : ${traceLabels[k]||k}`)));
+            warning.append(missing);
+            box.append(warning);
+          }
           box.append(el('p','Pour terminer : enregistrez la qualification et les rubriques demandées dans ce compte rendu. Le bouton devient disponible lorsque ces éléments sont enregistrés.'),finish);
         }
       }
@@ -498,6 +510,8 @@
     render() {
       this.syncDrafts();
       const root = this.root;
+      root.dataset.segfaultAttempt = String(this.a.id);
+      root.dataset.segfaultTicket = this.ticketId || '';
       root.replaceChildren();
       const header = el("header", "", "ouinpo-ticket-header");
       header.append(
@@ -512,9 +526,11 @@
       header.append(
         button("Retour", this.back, root),
         button("Actualiser", () => this.refresh(), root),
-        button(
+      );
+      const download=button(
           "Télécharger mon bilan (.md)",
           async () => {
+            if (!this.a.path_completed) throw new Error('Le bilan sera téléchargeable lorsque le scénario sera terminé.');
             const progress = el(
               "p",
               "Préparation du bilan et de l’évaluation rédactionnelle…",
@@ -541,8 +557,10 @@
             setTimeout(() => URL.revokeObjectURL(url), 1000);
           },
           root,
-        ),
       );
+      download.disabled=!this.a.path_completed;
+      header.append(download);
+      if (!this.a.path_completed) header.append(el('p','Le bilan sera téléchargeable lorsque le scénario sera terminé.','ouinpo-ticket-notice'));
       root.append(header);
       this.draftStatus(root);
       this.assessmentPanel(root).catch((e) => error(root, e));
@@ -1355,7 +1373,7 @@
     guide.append(
       el(
         "p",
-        "Pour garder une trace de votre travail, utilisez Télécharger mon bilan (.md), en haut de la tentative. Enregistrez vos saisies avant le téléchargement. Le correcteur IA apprécie vos réponses par critère à partir du périmètre, des faits de référence et des traces. Cet avis est distinct de la note du professeur et du statut de fin du parcours. Si l’IA est indisponible, le bilan reste téléchargeable et vous pouvez réessayer.",
+        "Une fois le scénario terminé, utilisez Télécharger mon bilan (.md), en haut de la tentative, pour garder une trace de votre travail. Enregistrez vos saisies avant le téléchargement. Le correcteur IA apprécie vos réponses par critère à partir du périmètre, des faits de référence et des traces. Cet avis est distinct de la note du professeur et du statut de fin du parcours. Si l’IA est indisponible, le bilan reste téléchargeable et vous pouvez réessayer.",
       ),
     );
     guide.append(
@@ -1367,6 +1385,8 @@
     return guide;
   }
   async function home(root) {
+    delete root.dataset.segfaultAttempt;
+    delete root.dataset.segfaultTicket;
     const loading=el('p','Chargement des activités et tentatives…');loading.setAttribute('role','status');
     root.replaceChildren(...moduleTitle(root), studentGuide(),loading);
     try {

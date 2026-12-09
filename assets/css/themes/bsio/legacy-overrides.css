@@ -1278,6 +1278,18 @@
   text-shadow: none;
 }
 
+/* Keep technical labels readable on both dark and light table headers. */
+.ouinpo-content table th code {
+  color: #1f3b2d !important;
+  background: #fff8e8 !important;
+  border: 1px solid #d5c7ab !important;
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-shadow: none;
+  box-shadow: none;
+}
+
 .ouinpo-content td {
   color: var(--bsio-ink);
   border: 1px solid #d5c7ab;
@@ -1631,5 +1643,67 @@
   .ouinpo-box button,
   .ouinpo-sf-btn {
     transition: none;
+  }
+}
+
+/* En-tetes d'articles uniquement : conserve les encadres du corps de page. */
+.ouinpo-content > header.bsio-procedure {
+  padding: 0.85rem 1.1rem;
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.ouinpo-content > header.bsio-procedure::before {
+  margin-bottom: 0.35rem;
+}
+
+.ouinpo-content > header.bsio-procedure > p {
+  margin: 0 0 0.65rem;
+}
+
+.ouinpo-content > header.bsio-procedure > p:first-of-type {
+  font-size: 0.9em;
+  margin-bottom: 0.5rem;
+}
+
+.ouinpo-content > header.bsio-procedure > dl {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr);
+  gap: 0.3rem 0.85rem;
+  margin: 0.75rem 0 0;
+  padding: 0.65rem 0 0;
+  border-top: 1px solid #d5c7ab;
+  font-size: 0.92em;
+  line-height: 1.45;
+}
+
+.ouinpo-content > header.bsio-procedure > dl > dt,
+.ouinpo-content > header.bsio-procedure > dl > dd {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ouinpo-content > header.bsio-procedure > dl > dt {
+  font-weight: 700;
+}
+
+.ouinpo-content > header.bsio-procedure > dl .bsio-badge {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .ouinpo-content > header.bsio-procedure {
+    padding: 0.75rem;
+  }
+
+  .ouinpo-content > header.bsio-procedure > dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+
+  .ouinpo-content > header.bsio-procedure > dl > dd:not(:last-child) {
+    margin-bottom: 0.45rem;
   }
 }

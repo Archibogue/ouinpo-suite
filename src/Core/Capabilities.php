@@ -6,6 +6,8 @@ defined('ABSPATH') || exit;
 
 final class Capabilities
 {
+    public const SQL_LAB_TEACH = 'ouinpo_sql_lab_teach';
+    public const SQL_LAB_USE = 'ouinpo_sql_lab_use';
     public const TICKET_MANAGE = 'ouinpo_ticket_manage_scenarios';
     public const TICKET_OBSERVE = 'ouinpo_ticket_view_attempts';
     public const TICKET_PRACTICE = 'ouinpo_ticket_practice';
@@ -66,6 +68,7 @@ final class Capabilities
     public static function all(): array
     {
         return [
+            self::SQL_LAB_TEACH, self::SQL_LAB_USE,
             self::TICKET_MANAGE, self::TICKET_OBSERVE, self::TICKET_PRACTICE, self::TICKET_ALL,
             self::MANAGE_SUITE,
             self::MANAGE_SETTINGS,
@@ -107,6 +110,7 @@ final class Capabilities
     public static function student(): array
     {
         return [
+            self::SQL_LAB_USE,
             self::TICKET_PRACTICE,
             'read',
             self::PRACTICE_EXERCISES,
@@ -134,6 +138,7 @@ final class Capabilities
     public static function learner(): array
     {
         return [
+            self::SQL_LAB_USE,
             'read',
             self::PRACTICE_EXERCISES,
             self::VIEW_REVISIONS,
@@ -150,6 +155,8 @@ final class Capabilities
     public static function labels(): array
     {
         return [
+            self::SQL_LAB_TEACH => 'SQL Lab - distribuer et consulter les travaux',
+            self::SQL_LAB_USE => 'SQL Lab - utiliser ses bases',
             self::TICKET_MANAGE => 'PataDesk - gérer ses scénarios',
             self::TICKET_OBSERVE => 'PataDesk - observer ses affectations',
             self::TICKET_PRACTICE => 'PataDesk - traiter ses tickets',
@@ -203,6 +210,7 @@ final class Capabilities
         }
 
         $teacherCaps = [
+            self::SQL_LAB_TEACH, self::SQL_LAB_USE,
             self::TICKET_MANAGE, self::TICKET_OBSERVE,
             'read',
             self::MANAGE_SUITE,

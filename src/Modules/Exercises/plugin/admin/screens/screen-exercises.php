@@ -290,6 +290,21 @@ class Screen_Exercises {
     $p_exo = self::table('exercises');
 
     switch ($action) {
+      case 'type_bac':
+      case 'type_classic':
+      case 'source_annale':
+      case 'source_inspired':
+      case 'source_type_bac':
+      case 'source_classic':
+        $count = 0;
+        foreach (array_unique($ids) as $id) {
+          if ($id > 0 && self::update_bulk_classification($id, $action)) {
+            $count++;
+          }
+        }
+        wp_safe_redirect(admin_url('admin.php?page=ouinpo-exercices&classified=' . $count));
+        exit;
+
       case 'activate':
       case 'deactivate':
         $is_active = ($action === 'activate') ? 1 : 0;
@@ -312,6 +327,52 @@ class Screen_Exercises {
     // Redirection pour éviter le re-POST
     wp_safe_redirect( admin_url('admin.php?page=ouinpo-exercices') );
     exit;
+  }
+
+  private static function update_bulk_classification(int $id, string $action): bool {
+    global $wpdb;
+    if (!self::get_exercise($id)) {
+      return false;
+    }
+    $table = self::table('exam_meta');
+    $existing = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE exercise_id=%d", $id), ARRAY_A);
+    if ($existing && $existing['exam_type'] === 'practical_subject') {
+      return false;
+    }
+    $data = [];
+    $formats = [];
+    if (in_array($action, ['type_bac', 'type_classic'], true)) {
+      $data['is_exam_like'] = $action === 'type_bac' ? 1 : 0;
+      $formats[] = '%d';
+      // Une origine classique impose le type classique dans le formulaire individuel.
+      if (!$existing || ($data['is_exam_like'] && $existing['source_type'] === 'classic')) {
+        $data['source_type'] = $data['is_exam_like'] ? 'type_bac' : 'classic';
+        $formats[] = '%s';
+      }
+    } elseif (in_array($action, ['source_annale', 'source_inspired', 'source_type_bac', 'source_classic'], true)) {
+      $data['source_type'] = substr($action, 7);
+      $formats[] = '%s';
+      if (!$existing || $data['source_type'] === 'classic') {
+        $data['is_exam_like'] = 0;
+        $formats[] = '%d';
+      }
+    } else {
+      return false;
+    }
+    $data['updated_at'] = current_time('mysql');
+    $formats[] = '%s';
+    if ($existing) {
+      $result = $wpdb->update($table, $data, ['exercise_id' => $id], $formats, ['%d']);
+    } else {
+      $data['exercise_id'] = $id;
+      $data['exam_type'] = 'written';
+      $data['created_at'] = $data['updated_at'];
+      $result = $wpdb->insert($table, $data, array_merge($formats, ['%d', '%s', '%s']));
+    }
+    if ($result === false) {
+      wp_die('La modification groupée a échoué. Certains exercices peuvent avoir déjà été modifiés ; rechargez la liste avant de réessayer.');
+    }
+    return true;
   }
 
   private static function render_list() {
@@ -395,6 +456,10 @@ class Screen_Exercises {
       <h1 class="wp-heading-inline">Exercices NSI</h1>
       <a href="<?php echo esc_url(admin_url('admin.php?page=ouinpo-exercices&action=edit')); ?>" class="page-title-action">Ajouter</a>
       <hr class="wp-header-end">
+
+      <?php if (isset($_GET['classified'])): ?>
+        <div class="notice notice-success is-dismissible"><p><?php echo max(0, (int) $_GET['classified']); ?> exercice(s) traité(s) : classification enregistrée.</p></div>
+      <?php endif; ?>
 
       <?php if (!empty($_GET['deleted'])): ?>
         <div class="notice notice-success is-dismissible"><p>Exercice(s) supprimé(s).</p></div>
@@ -481,6 +546,15 @@ class Screen_Exercises {
               <option value="">Actions groupées</option>
               <option value="activate">Activer</option>
               <option value="deactivate">Désactiver</option>
+              <optgroup label="Changer le type">
+                <option value="type_bac">Type : Type bac</option>
+                <option value="type_classic">Type : Classique</option>
+              </optgroup>
+              <optgroup label="Changer l’origine">
+                <?php foreach ($source_type_labels as $value => $label): ?>
+                  <option value="source_<?php echo esc_attr($value); ?>">Origine : <?php echo esc_html($label); ?></option>
+                <?php endforeach; ?>
+              </optgroup>
               <option value="delete">Supprimer</option>
             </select>
             <input type="submit" class="button action" value="Appliquer">
@@ -488,6 +562,7 @@ class Screen_Exercises {
           <br class="clear">
         </div>
 
+        <p class="description">Les actions portent sur les exercices cochés. L’origine « Classique » impose le type « Classique ». Passer au type « Type bac » remplace une origine « Classique » par « Type bac ».</p>
         <table class="wp-list-table widefat fixed striped">
           <thead>
             <tr>

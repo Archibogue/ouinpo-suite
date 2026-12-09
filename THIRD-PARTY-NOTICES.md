@@ -35,3 +35,11 @@ This file lists third-party libraries bundled in OuInPo Suite.
 ## Gate assets
 
 - Gate assets are listed for completeness only. They were not modified during the 0.5.0 hardening pass and remain scheduled for a separate review.
+
+## sql.js / SQLite WASM
+
+- Path: `src/Modules/SqlLab/assets/runtime/`
+- sql.js version: 1.13.0 ; embedded SQLite: 3.49.1
+- License: MIT, see `src/Modules/SqlLab/assets/runtime/LICENSE`
+- Source: https://github.com/sql-js/sql.js/tree/v1.13.0
+- Both the JavaScript loader and WASM binary are bundled; no runtime CDN dependency.

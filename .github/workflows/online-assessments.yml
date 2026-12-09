@@ -1,0 +1,14 @@
+name: Online assessments
+on: [push, pull_request]
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+      - run: php tools/check-online-assessments.php
+      - run: node tools/check-online-client.mjs
+      - run: node --check assets/js/front/online-assessments.js

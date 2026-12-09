@@ -1,0 +1,30 @@
+@charset "UTF-8";
+/* B.S.I.O. paper dossier and terminal palette. Strictly scoped to SQL Lab,
+   including its teacher dashboard. Fallbacks match the existing BSIO tokens. */
+#osql {
+  --ol-paper: var(--bsio-paper, #f3ead8);
+  --ol-surface: var(--bsio-paper-soft, #fff8e8);
+  --ol-ink: var(--bsio-ink, #263238);
+  --ol-muted: #58615c;
+  --ol-border: var(--bsio-border, #b9aa8c);
+  --ol-accent: var(--bsio-green, #2f6f4e);
+  --ol-accent-hover: var(--bsio-terminal, #1f3b2d);
+  --ol-tint: #e5e8d5;
+  --ol-danger: var(--bsio-red, #b64235);
+  --ol-code-bg: var(--bsio-terminal, #1f3b2d);
+  --ol-code-ink: #f4edda;
+  --ol-radius: 4px;
+  background: linear-gradient(180deg, var(--ol-surface), var(--ol-paper));
+  box-shadow: var(--bsio-shadow, 0 8px 22px rgba(38, 50, 56, .11));
+  border-top: 5px solid var(--ol-accent);
+}
+#osql .ol-heading { border-bottom: 1px dashed var(--ol-border); padding-bottom: 20px; }
+#osql .ol-eyebrow { font-family: Consolas, "Liberation Mono", monospace; letter-spacing: .08em; }
+#osql .ol-badge { border: 2px solid var(--ol-accent); border-radius: 2px; background: transparent; text-transform: uppercase; letter-spacing: .04em; }
+#osql .ol-panel { box-shadow: 0 2px 0 rgba(143, 125, 91, .1); }
+#osql .ol-section-heading label, #osql summary, #osql h3, #osql .ol-teacher-panel h2 { color: var(--ol-accent-hover); }
+#osql textarea { border-color: var(--ol-accent-hover); caret-color: #e8c46a; }
+#osql textarea::selection { background: #e8c46a; color: #1f3b2d; }
+#osql .ol-results-panel { border-top: 3px solid var(--ol-accent); }
+#osql .ol-teacher-panel { border-top: 3px solid var(--bsio-orange, #c78b3a); }
+#osql #ol-schema pre::before { content: "terminal-bsio.local · structure SQL"; }

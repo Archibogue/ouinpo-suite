@@ -16,6 +16,7 @@ final class AttemptMarkdown
             $attempt = $repo->get($id, true);
             PermissionService::require(PermissionService::view($attempt));
             $states = $repo->states($id);
+            self::requireCompleted($attempt, $states);
             $events = []; $after = 0;
             do {
                 $page = (new EventRepository())->listing($id, $after);
@@ -23,6 +24,13 @@ final class AttemptMarkdown
             } while (count($page) === 500);
             return ['filename'=>'patadesk-tentative-' . ($attempt['number'] ?? $id) . '.md', 'markdown'=>self::render($attempt, $states, $events)];
         });
+    }
+
+    public static function requireCompleted(array $attempt, array $states): void
+    {
+        if (!Pedagogy::finished(json_decode($attempt['snapshot'], true), $states)) {
+            throw new \DomainException('Le bilan sera téléchargeable lorsque le scénario sera terminé.');
+        }
     }
 
     public static function render(array $attempt, array $states, array $events): string

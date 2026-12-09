@@ -1,6 +1,163 @@
+## 0.7.40-beta — Synchronisation de la distribution
+
+- Sources et tests d’export SQL réunis avec les correctifs des versions distribuées.
+
+## 0.7.39-beta — Devoirs et rendus
+
+- Tri par nom des élèves dans la liste des rendus côté enseignant.
+
+## 0.7.38-beta — Export MySQL/MariaDB et conservation des travaux SQL
+
+- Export en `utf8mb4_unicode_ci` par défaut, sur les tables et les colonnes ; option explicite de comparaison sensible à la casse/aux accents (`utf8mb4_bin`).
+- Détection des collisions de casse ASCII et d’espaces finaux dans les clés textuelles, avec refus avant téléchargement. Les autres équivalences Unicode restent contrôlées par le moteur cible ; les avertissements sont affichés et inclus dans le SQL.
+- Conservation des tables dont le nom commence par `sqlite` sans le préfixe interne réservé `sqlite_` ; conversion correcte des textes UTF-16LE/BE vers UTF-8 ; refus des textes invalides ; précision des réels préservée sans intermédiaire `printf`.
+- Validation des défauts, des identifiants et des relations `SET NULL`. Le DEFAULT ignoré d’un alias INTEGER PRIMARY KEY n’est plus exporté sur AUTO_INCREMENT.
+- Traduction de LENGTH adaptée au texte (arrêt au premier NUL) et aux BLOB (octets) ; appels de fonction distingués des noms de colonnes ; refus explicite des divisions et modulos CHECK dont les règles diffèrent entre moteurs.
+- Les objets temporaires et bases attachées encore présents à la fin d’une exécution sont refusés avant sauvegarde, au lieu de disparaître après un faux succès. Les objets transitoires supprimés dans le même script restent autorisés.
+- Restauration, imports, création et suppression protégés contre un changement de base pendant les opérations asynchrones ; contrôle de l’appartenance d’une version à la base restaurée ; limites de script harmonisées en octets UTF-8.
+- Suites de régression livrées dans `tools/`, documentation et procédure de mise à jour dans [la note de version](docs/sql-lab-validation-0.7.38.md). Les bases MariaDB déjà importées ne sont pas converties automatiquement.
+
+## 0.7.37-beta — Avancement des stages et rapports en retard
+
+- Bilan des rapports de recherche transmis par rapport aux semaines attendues, avec nombre de semaines sans rapport et retards cumulés accessibles depuis tous les onglets élèves.
+- Après confirmation du stage : GeStage avec assurance, convention téléchargée et signatures séparées du professeur, de l’entreprise et de l’élève. L’avancement est déclaré par l’élève et visible dans son dossier enseignant.
+- Tableau professeur avec étape actuelle, prochaine démarche, ratio de recherche et filtres sur les CR manquants de la semaine choisie ou les retards de toutes les semaines terminées.
+- Courriel le vendredi pour les rendus de la semaine encore attendus et le lundi pour les manquants de la semaine précédente, à partir de 8 h dans le fuseau du site. Les absences sont prises en compte et chaque rappel réussi n’est envoyé qu’une fois. Les rappels sont actifs par défaut ; une désactivation explicite antérieure est conservée.
+
+## 0.7.36-beta — Recherche immédiate et confirmation simplifiée
+
+- La première ouverture du suivi démarre automatiquement une période de recherche.
+- L’élève indique uniquement la date dans **J’ai trouvé mon stage**, puis renseigne les dates et jours en entreprise sur l’écran suivant.
+- Le calendrier conserve les périodes déjà renseignées et les comptes rendus historiques.
+
+## 0.7.35-beta — Parcours de stage par étapes
+
+- La page élève ouvre l’étape déterminée par le calendrier, de la recherche au bilan de fin de stage. Le menu de choix du type de CR est supprimé.
+- Après confirmation, l’accueil présente les dates prévues. Pendant la période en entreprise, les CRA restent accessibles même les jours de repos ou d’absence.
+- L’historique donne accès aux CR de recherche, aux CRA, au carnet de candidatures et aux compléments demandés par l’enseignant.
+
+## 0.7.34-beta — Revue hebdomadaire des stages
+
+- Relecture des CR de la semaine en un seul écran, remarques par CR, retour global et signalement des semaines modifiées.
+- Calendrier individuel, carnet des candidatures, demandes de contact et bilan de compétences imprimable avec les captures choisies.
+- Rappel des rendus attendus après prise en compte des dates et absences. Le rappel par courriel est activable dans le suivi enseignant.
+
+## 0.7.33-beta — Suivi des stages
+
+- Les élèves renseignent leurs démarches de recherche chaque semaine et leur activité en entreprise chaque jour, avec technologies et captures d’écran.
+- Les enseignants consultent les comptes rendus et les périodes sans rendu depuis le menu **Suivi des stages**.
+
+## 0.7.32-beta — Date limite de rendu
+
+- L’enseignant peut fixer une date de rendu et, s’il le souhaite, une heure. Une date seule donne aux élèves jusqu’à 23 h 59 dans le fuseau du site.
+- Le dépôt et le remplacement restent possibles après l’échéance. Les élèves et l’enseignant voient la mention **En retard** sur chaque fichier reçu après la minute choisie.
+
+## 0.7.31-beta — Consignes jointes et archivage des devoirs
+
+- Dans **Devoirs et rendus**, l’enseignant peut joindre un document aux consignes, le remplacer ou le retirer.
+- **Archiver le devoir** le retire des travaux à rendre et ferme les dépôts. Chaque élève peut toujours télécharger son propre rendu dans **Mes dépôts**. Le remplacement et la suppression sont bloqués.
+- **Rouvrir le devoir** rétablit les dépôts pour les élèves affectés. Les rendus et les corrections sont conservés.
+
+## 0.7.30-beta — Sous-groupes de classe dans SQL Lab
+
+- Réutilisation des sous-groupes de Travaux et rendus pour distribuer les séances et filtrer les exports collectifs.
+- Appartenance à la classe vérifiée ; sous-groupes supprimés refusés ; travaux existants conservés.
+
+## 0.7.29-beta — Export collectif SQL Lab
+
+- Export complet par séance et groupe : SQLite, scripts, historique et bilan des inscrits, y compris sans rendu.
+- Droits enseignant, CSRF, noms de fichiers numériques, limites et nettoyage des temporaires privés.
+
 # Changelog — OuInPo Suite
 
 Toutes les modifications notables de OuInPo Suite sont documentées dans ce fichier.
+
+## [0.7.28-beta] - 2026-11-10
+
+- SQL Lab : confirmations par instruction dans les résultats, y compris pour les requêtes sans tableau. Comptages SQLite des insertions, modifications et suppressions avec table cible ; résultat zéro explicite, gestion des CTE, UPSERT, REPLACE et transactions annulées.
+- Les écritures RETURNING sont terminées avant calcul du compteur, même au-delà de la limite d’affichage. Un lancement en erreur conserve son comportement atomique et n’affiche pas de faux succès intermédiaire.
+
+## [0.7.27-beta] - 2026-11-10
+
+- SQL Lab : export MySQL complet depuis la base ouverte, avec structure, données, clés, index et contraintes compatibles. Import cible MySQL 8.0.16+ / MariaDB 10.4+ dans une base vide ; refus explicite des objets non convertibles, sans modification du travail SQLite.
+- Nouveau bouton distinct de l’export du texte de l’éditeur, contrôle de distribution du convertisseur et recettes moteur, import réel et navigateur dédiées.
+
+## [0.7.26-beta] - 2026-11-09
+
+- SQL Lab : propriétaires affichés par prénom et initiale du nom dans le sélecteur, le message d’ouverture et la liste des travaux ; repli pour profils incomplets, sans adresse e-mail. Les droits et identifiants internes restent inchangés.
+
+## [0.7.25-beta] - 2026-11-08
+
+- SQL Lab : tables et structures en une, deux ou trois colonnes selon la largeur du panneau. Chaque nom et sa définition restent dans un même bloc ; résultats toujours au-dessus sur toute la largeur.
+
+## [0.7.24-beta] - 2026-11-08
+
+- SQL Lab : gestion des séances en tête du back-office, modification du nom, du modèle et des destinataires, annulation et suppression contrôlée.
+- Choix explicite de la base initiale : base enregistrée, fichier SQLite, base ouverte ou base vide ; téléchargement du modèle.
+- Liste des travaux par séance : consultation, téléchargement et suppression individuelle avec ses versions.
+- Suppression des séances et bases sources bloquée tant que des travaux y sont liés ; conservation des origines lors du remplacement du modèle, sans écraser les copies existantes.
+- Migration additive, révisions contre les écrasements concurrents et verrou commun pour distributions/suppressions ; tests WordPress et navigateur dédiés.
+## [0.7.23-beta] - 2026-11-08
+
+- SQL Lab : les suggestions de noms simples insèrent METIERS ou METIERS.code sans guillemets automatiques. Citation conservée pour les mots-clés SQLite, noms particuliers ou guillemets explicitement commencés.
+- La liste se ferme après validation d’une suggestion, pour que Tab/Entrée ne réinsère pas indéfiniment le même nom.
+- Tests d’une jointure construite avec les suggestions, en SQLite WASM et dans Chrome ; mise à jour de l’aide sur la position des colonnes et tables.
+
+## [0.7.22-beta] - 2026-11-08
+
+- SQL Lab : convention pédagogique sur les nouveaux noms et renommages des tables/champs, vérifiée sur le schéma réellement produit par SQLite. Tables en majuscules, champs en minuscules, aucun accent dans les identifiants ; valeurs textuelles inchangées.
+- Contrôle des nouvelles importations et des modèles distribués ; bases déjà enregistrées accessibles avec avertissement, sans renommage ni perte de données automatique.
+- Suggestions des noms de tables/vues et champs dès deux caractères, champs de la table après NOMTABLE., liste filtrée et actualisée depuis le schéma. Choix au clavier ou à la souris, identifiants insérés entre guillemets SQL, pas de suggestions dans les chaînes/commentaires.
+
+## [0.7.21-beta] - 2026-11-08
+
+- SQL Lab : erreurs affichées directement sous l’éditeur avec le message du moteur, son code SQLite réel lorsqu’il existe, le numéro de l’instruction exécutée et un repère de début de ligne. Bouton d’accès à cette ligne, y compris pour une sélection de texte.
+- Gouttière de numéros de ligne synchronisée avec la saisie, l’import, la réouverture et le défilement ; exécution inchangée du SQL original.
+- Résultats des requêtes puis Tables et structures sur toute la largeur. Zone réservée au libellé du terminal BSIO dans les définitions SQL, sans chevauchement ni libellé parasite dans les numéros de ligne.
+- Les anciens résultats sont retirés après une exécution en erreur ; le dernier état valide de la base est conservé. Aucun numéro de caractère fautif ni code SQLite n’est inventé pour les erreurs applicatives.
+
+## [0.7.20-beta] - 2026-11-08
+
+- SQL Lab : la sélection d’une base ou séance lance son ouverture et garde la liste synchronisée avec la base effectivement ouverte. Le bouton Ouvrir reste disponible pour recharger.
+- Création directe d’une séance vide sans base ouverte ; indication de la base initiale et messages d’attente/erreur/succès au niveau du formulaire enseignant.
+- Retours explicites pour sauvegarde sans changement, arrêt sans calcul, restauration sans version et actions sans base. Confirmation d’enregistrement après actualisation de l’historique, blocage des doubles clics et conservation de l’état en cas d’erreur.
+- Boutons indépendants des formulaires WordPress environnants ; gestion des réponses HTTP illisibles et des URL REST avec paramètres. Reprise du moteur après arrêt, délai dépassé ou erreur de chargement.
+- Recette complète des actions : création, sélection, import/export, exécution et sélection SQL, consultation des tables, sauvegardes, reprise, erreurs, interruption, restauration et suppression.
+
+## [0.7.19-beta] - 2026-11-08
+
+- SQL Lab : sélection des destinataires par classes/groupes de la suite, classes des profils et élèves par nom, avec recherche et compteur de destinataires uniques ; suppression de la saisie manuelle d’identifiants dans l’interface.
+- Réutilisation des mêmes inscriptions et libellés de noms que les devoirs, sans dépendance à l’activation du module Dépôts ; vérification serveur des élèves autorisés, dédoublonnage et refus des sélections vides/invalides.
+- Destinataires figés à la création, conservation des séances existantes et compatibilité de l’ancien format d’API. Tests REST et parcours Chrome actualisés.
+
+## [0.7.18-beta] - 2026-11-08
+
+- SQL Lab : habillage BSIO lorsque ce thème est sélectionné dans la suite (papier, boutons verts, éditeur terminal), y compris pour le tableau de bord enseignant.
+- Interface structurée en zones bases/fichiers, éditeur, tables et résultats ; disposition adaptative pour les petits écrans, actions secondaires et suppression distinguées.
+- Styles limités au laboratoire ; versionnement des ressources par le gestionnaire de la suite pour renouveler leur cache après mise à jour. Le mode neutre conserve son habillage propre.
+
+## [0.7.17-beta] - 2026-11-08
+
+- Ajout du module optionnel SQL Lab au registre et aux réglages de la suite, avec son sous-menu enseignant et son shortcode [ouinpo_sql_lab].
+- SQLite WASM embarqué, bases personnelles, sauvegardes par compte, scripts, import/export et historique ; distribution de séances et restauration individuelle.
+- Droits dédiés intégrés aux rôles OuInPo existants ; création du schéma à l’activation du module, y compris lors d’une mise à jour sans réactivation de la suite.
+- Moteur et licence inclus dans le paquet de distribution ; documentation et tests locaux dans tools/check-sql-*.
+
+## [0.7.16-beta] - 2026-09-29
+
+- SegFault dans PataDesk : consignes de tutorat renforcées (repère de méthode et question ouverte, sans réponse à recopier ni solution technique). Exclusion des documents RAG et des anciennes réponses de l’assistant pour limiter la restitution de solutions.
+
+## [0.7.15-beta] - 2026-09-29
+
+- SegFault : la chatbox reçoit automatiquement le scénario et le ticket PataDesk ouverts en complément de la page courante. Contexte reconstruit côté serveur selon les droits, limité aux informations élève et aux dernières traces enregistrées ; respect de la désactivation des indices.
+
+## [0.7.14-beta] - 2026-09-29
+
+- PataDesk : avertissement détaillant les éléments manquants pour terminer un exercice ; téléchargement du bilan réservé aux scénarios terminés, y compris côté serveur.
+
+## [0.7.13-beta] - 2026-09-29
+
+- PataDesk : import de plusieurs scénarios JSON en brouillons ; sélection multiple pour publier et affecter à des classes, sous-groupes ou élèves, avec bilan des erreurs et reprise des traitements partiels.
 
 ## [0.7.12-beta] - 2026-09-29
 

@@ -29,6 +29,17 @@ try {
         throw "Zip invalide : ouinpo-suite/ouinpo-suite.php absent."
     }
 
+    foreach ($relative in @('src/Modules/SqlLab/Module.php', 'src/Modules/SqlLab/Audience.php', 'src/Modules/SqlLab/Lab.php', 'src/Modules/SqlLab/Sessions.php', 'src/Modules/SqlLab/ClassExport.php', 'src/Modules/SqlLab/assets/worker.js', 'src/Modules/SqlLab/assets/mysql-export.js', 'src/Modules/SqlLab/assets/sql-assist.js', 'src/Modules/SqlLab/assets/lab.js', 'src/Modules/SqlLab/assets/lab.css', 'src/Modules/SqlLab/assets/runtime/sql-wasm.js', 'src/Modules/SqlLab/assets/runtime/sql-wasm.wasm', 'src/Modules/SqlLab/assets/runtime/LICENSE', 'docs/sql-lab.md', 'assets/css/themes/bsio/modules/sql-lab.css')) {
+        $entry = $archive.GetEntry("ouinpo-suite/$relative")
+        if ($null -eq $entry) { throw "SQL Lab absent du ZIP : $relative" }
+        $inputStream = $entry.Open()
+        $hasher = [Security.Cryptography.SHA256]::Create()
+        try { $actual = ([BitConverter]::ToString($hasher.ComputeHash($inputStream))).Replace('-', '') }
+        finally { $inputStream.Dispose(); $hasher.Dispose() }
+        $expected = (Get-FileHash -LiteralPath (Join-Path $root $relative) -Algorithm SHA256).Hash
+        if ($actual -ne $expected) { throw "SQL Lab different de la source : $relative" }
+    }
+
     $badSeparators = $entries | Where-Object { $_ -like "*\*" }
     if ($badSeparators.Count -gt 0) {
         throw "Zip invalide : chemins internes avec antislash detectes."

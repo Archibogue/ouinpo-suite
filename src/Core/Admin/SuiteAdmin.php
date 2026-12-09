@@ -406,7 +406,9 @@ final class SuiteAdmin
             'segfault' => 'SegFault / IA',
             'submissions' => 'Submissions',
             'projects' => 'SPOPI Projects',
+            'internships' => 'Suivi des stages',
             'ticket_simulator' => 'PataDesk',
+            'sql_lab' => 'Ouinpo SQL Lab',
             'rechtext' => 'RechText',
             'meta' => 'Meta',
         ];
@@ -971,6 +973,12 @@ final class SuiteAdmin
                     'Dépôts',
                     'Accéder à la liste complète des travaux déposés.',
                     admin_url('edit.php?post_type=ouinpo_submission')
+                );
+
+                self::quickAction(
+                    'Devoirs et rendus',
+                    'Affecter un devoir, suivre les rendus et télécharger tous les fichiers en ZIP.',
+                    admin_url('admin.php?page=ouinpo-submission-assignments')
                 );
 
                 self::renderRecentPostsPanel(
@@ -3619,6 +3627,10 @@ final class SuiteAdmin
                                         Dépôts élèves et ressources.
                                     <?php elseif ($id === 'projects'): ?>
                                         Suivi pedagogique de projets BTS SIO, Kanban et journal de bord.
+                                    <?php elseif ($id === 'internships'): ?>
+                                        Recherche de stage hebdomadaire et comptes rendus quotidiens avec captures. Page élève <code>[ouinpo_stages]</code>.
+                                    <?php elseif ($id === 'sql_lab'): ?>
+                                        Laboratoire SQLite WASM, bases individuelles et séances distribuées. Shortcode : [ouinpo_sql_lab].
                                     <?php elseif ($id === 'ticket_simulator'): ?>
                                         Simulation de centre de services : scénarios, tickets et suivi des tentatives.
                                     <?php elseif ($id === 'gate'): ?>

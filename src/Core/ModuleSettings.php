@@ -24,7 +24,9 @@ final class ModuleSettings
             'rechtext',
             'meta',
             'projects',
+            'internships',
             'ticket_simulator',
+            'sql_lab',
         ];
     }
 

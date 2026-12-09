@@ -18,6 +18,19 @@ vm.runInNewContext(fs.readFileSync(new URL('../assets/js/front/ticket-simulator.
 const ui=window.OuinpoTicketUI;
 const nodes=n=>[n,...n.children.flatMap(nodes)];
 const text=n=>nodes(n).map(v=>v.textContent||'').join('\n');
+
+for (const completed of [false,true]) {
+  const root=new Element('div');
+  new ui.Desk(root,{id:1,student_id:11,events:[],read_only:true,path_completed:completed,tickets:[]},()=>{});
+  assert.equal(nodes(root).find(n=>n.textContent==='Télécharger mon bilan (.md)').disabled,!completed);
+}
+const incomplete=new Element('div');
+ui.Desk.prototype.evidencePanel.call({a:{completion_status:'qualified'},remember:input=>input,root:incomplete},incomplete,{qualification_missing:['nature'],trace_missing:['context']});
+assert.match(text(incomplete),/Impossible de terminer cet exercice/);
+assert.match(text(incomplete),/Qualification : Nature de la demande/);
+assert.match(text(incomplete),/Compte rendu : Contexte/);
+assert.equal(incomplete.children[0].open,true);
+assert.equal(nodes(incomplete).find(n=>n.textContent==='Terminer cet exercice').disabled,true);
 const legacy='Traces déclarées par l’élève (à vérifier) : '+JSON.stringify({information:'À confirmer <img src=x onerror=alert(1)>',proof:'ligne 1\nligne 2'});
 const trace=ui.traceContent(legacy);
 assert.equal(trace.tag,'dl');assert.match(text(trace),/Informations recherchées/);assert.match(text(trace),/À confirmer <img/);assert.equal(nodes(trace).some(n=>n.innerHTML),false);
@@ -29,6 +42,8 @@ for(const mode of ['practice','graded']) {
   const root=new Element('div');root.dataset.showTitle='0';
   new ui.Desk(root,{id:1,student_id:11,events:[],read_only:true,completion_status:'qualified',path_completed:true,assessment:{mode,state:'working',attempts:1,rubric:[]},tickets:[{id:'T',title:'Qualification',status:'new',exercise_completed:true,fields:{},done:[],resources:[],tests:{},actions:[{id:'take',type:'take',label:'Prendre en charge'}]}]},()=>{});
   assert.match(text(root),/Parcours terminé pour ce ticket/);
+  assert.equal(root.dataset.segfaultAttempt,'1');
+  assert.equal(root.dataset.segfaultTicket,'T');
   assert.doesNotMatch(text(root),/Objectif pédagogique atteint/);
   assert.doesNotMatch(text(root),/Prochaine étape proposée|Travail en cours|Étape actuelle/);
   assert.equal(nodes(root).some(n=>n.tag==='h2'&&n.textContent==='PataDesk'),false);

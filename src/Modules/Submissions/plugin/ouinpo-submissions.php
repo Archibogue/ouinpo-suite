@@ -53,9 +53,16 @@ if ( ! function_exists('ouinpo_extract_post_type_from_editor_arg') ) {
 
 
 
-class Ouinpo_Submissions_Plugin {
+require_once __DIR__ . '/Assignments.php';
+require_once __DIR__ . '/StudentSubmissions.php';
+require_once __DIR__ . '/Online/Plugin.php';
 
-    const VERSION = '1.6.2';
+class Ouinpo_Submissions_Plugin implements Ouinpo_Submissions_Assignment_Keys {
+
+    use Ouinpo_Submissions_Assignments;
+    use Ouinpo_Submissions_StudentSubmissions;
+
+    const VERSION = '1.8.0';
 
     const CPT_SUBMISSION = 'ouinpo_submission';
 
@@ -327,6 +334,8 @@ class Ouinpo_Submissions_Plugin {
 
             'post_mime_type' => $filetype['type'] ?: 'application/octet-stream',
 
+            'post_date_gmt'  => current_time('mysql', true),
+
             'post_title'     => sanitize_text_field($title),
 
             'post_content'   => '',
@@ -343,6 +352,7 @@ class Ouinpo_Submissions_Plugin {
 
         if (is_wp_error($attachment_id)) {
 
+            wp_delete_file($uploaded['file']);
             return $attachment_id;
 
         }
@@ -446,6 +456,9 @@ class Ouinpo_Submissions_Plugin {
 
 
     public function __construct() {
+        $this->register_assignment_hooks();
+        add_action('admin_post_ouinpo_submission_edit', array($this, 'student_submission_action'));
+        add_action('admin_post_ouinpo_submission_delete', array($this, 'student_submission_action'));
 
         add_action('init',                   array($this,'register_types'));
 
@@ -488,6 +501,7 @@ class Ouinpo_Submissions_Plugin {
 
 
         add_filter('user_has_cap',           array($this,'filter_submission_caps'), 10, 4);
+        add_filter('map_meta_cap',           array($this,'protect_archived_submission'), 10, 4);
 
         add_filter('ajax_query_attachments_args', array($this,'limit_media_library_for_students'));
 
@@ -1685,204 +1699,12 @@ class Ouinpo_Submissions_Plugin {
 
 
     public function shortcode_upload($atts, $content = '') {
-
-        if ( ! is_user_logged_in() ) {
-
-            return '<div class="ouinpo-box">Vous devez être connecté.</div>';
-
-        }
-
-
-
-        if ( ! current_user_can(\Ouinpo\Suite\Core\Capabilities::SUBMIT_WORK) || ! current_user_can(\Ouinpo\Suite\Core\Capabilities::UPLOAD_SUBMISSION) ) {
-
-            return '<div class="ouinpo-box">Votre rôle ne permet pas le dépôt de travaux.</div>';
-
-        }
-
-        $u = wp_get_current_user();
-
-        $out = '';
-
-
-
-        if (isset($_POST['ouinpo_upload_nonce']) && wp_verify_nonce($_POST['ouinpo_upload_nonce'],'ouinpo_upload_submit')) {
-
-
-
-            if (!empty($_FILES['ouinpo_file']['name'])) {
-
-
-
-                require_once ABSPATH.'wp-admin/includes/file.php';
-
-                require_once ABSPATH.'wp-admin/includes/media.php';
-
-                require_once ABSPATH.'wp-admin/includes/image.php';
-
-
-
-                $title = isset($_POST['ouinpo_title'])
-
-                    ? sanitize_text_field($_POST['ouinpo_title'])
-
-                    : ('Dépôt de '.\Ouinpo\Suite\Core\StudentName::format($u).' - '.current_time('mysql'));
-
-
-
-                $sub_id = wp_insert_post(array(
-
-                    'post_type'   => self::CPT_SUBMISSION,
-
-                    'post_title'  => $title,
-
-                    'post_status' => 'publish',
-
-                    'post_author' => $u->ID,
-
-                ));
-
-
-
-                if ($sub_id) {
-
-                    $attachment_id = $this->private_handle_upload_as_attachment('ouinpo_file', 'submissions', $sub_id);
-
-
-
-                    if (is_wp_error($attachment_id)) {
-
-                        $out .= '<div class="ouinpo-box">Erreur lors de l’envoi : '.esc_html($attachment_id->get_error_message()).'</div>';
-
-                        wp_delete_post($sub_id, true);
-
-                    } else {
-
-                        update_post_meta($sub_id, self::META_SUB_ATTACHMENT, $attachment_id);
-
-                        $out .= '<div class="ouinpo-box">Fichier envoyé avec succès.</div>';
-
-                    }
-
-                } else {
-
-                    $out .= '<div class="ouinpo-box">Impossible de créer le dépôt.</div>';
-
-                }
-
-
-
-            } else {
-
-                $out .= '<div class="ouinpo-box">Veuillez choisir un fichier.</div>';
-
-            }
-
-        }
-
-
-
-        ob_start(); ?>
-
-        <form class="ouinpo-box" method="post" enctype="multipart/form-data">
-
-            <p><label>Titre (optionnel)<br/>
-
-                <input type="text" name="ouinpo_title" class="ouinpo-submissions-full-width"/></label>
-
-            </p>
-
-            <p><label>Votre fichier<br/>
-
-                <input type="file" name="ouinpo_file" required/></label>
-
-            </p>
-
-            <?php wp_nonce_field('ouinpo_upload_submit','ouinpo_upload_nonce'); ?>
-
-            <p><button type="submit">Envoyer</button></p>
-
-            <p class="description">Vos dépôts sont visibles uniquement par vous et les profs/administrateurs.</p>
-
-        </form>
-
-        <?php
-
-        $out .= ob_get_clean();
-
-        return $out;
-
+        return $this->assignment_upload();
     }
-
-
 
     public function shortcode_my_submissions($atts) {
-
-        if ( ! is_user_logged_in() ) {
-
-            return '<div class="ouinpo-box">Vous devez être connecté.</div>';
-
-        }
-
-        $u = wp_get_current_user();
-
-        $q = new WP_Query(array(
-
-            'post_type'=>self::CPT_SUBMISSION,
-
-            'author'=>$u->ID,
-
-            'post_status'=>'any',
-
-            'posts_per_page'=>-1,
-
-            'orderby'=>'date',
-
-            'order'=>'DESC'
-
-        ));
-
-        ob_start();
-
-        echo '<div class="ouinpo-box"><h3>Mes dépôts</h3>';
-
-        if (!$q->have_posts()) {
-
-            echo '<p>Aucun fichier envoyé pour le moment.</p></div>';
-
-            return ob_get_clean();
-
-        }
-
-        echo '<ul class="ouinpo-list">';
-
-        while($q->have_posts()){ $q->the_post();
-
-            $att_id = (int) get_post_meta(get_the_ID(), self::META_SUB_ATTACHMENT, true);
-
-            $url = $att_id ? add_query_arg(array('ouinpo_download'=>$att_id,'o_n'=>wp_create_nonce('ouinpo_dl_'.$att_id)), home_url('/')) : '';
-
-            echo '<li>'.esc_html(get_the_title()).' <span class="ouinpo-badge">'.esc_html(get_the_date()).'</span>';
-
-            if ($att_id && $url) {
-
-                echo ' - <a href="'.esc_url($url).'">Télécharger</a>';
-
-            }
-
-            echo '</li>';
-
-        }
-
-        wp_reset_postdata();
-
-        echo '</ul></div>';
-
-        return ob_get_clean();
-
+        return $this->student_submissions();
     }
-
-
 
     // Page Ressources : rendu + purge locale + mark=1
 
@@ -2400,6 +2222,9 @@ class Ouinpo_Submissions_Plugin {
 
                             if (empty($groups_for_author)) continue;
 
+                            $assignment = (int) get_post_meta($sub_id, self::META_ASSIGNMENT, true);
+                            $uploaded = $this->submission_file_time($sub_id, $att_id);
+                            $late_badge = $this->submission_late_badge($this->assignment_due_at($assignment), $uploaded);
     
 
                             foreach ($groups_for_author as $gid) {
@@ -2420,7 +2245,8 @@ class Ouinpo_Submissions_Plugin {
 
                                     'title' => get_the_title($sub_id),
 
-                                    'date'  => get_the_date('', $sub_id),
+                                    'date'  => $uploaded ? wp_date('d/m/Y à H:i', $uploaded) : get_the_date('', $sub_id),
+                                    'late_badge' => $late_badge,
 
                                     'url'   => $url,
 
@@ -2480,7 +2306,7 @@ class Ouinpo_Submissions_Plugin {
 
                                 foreach ($subs as $item) {
 
-                                    echo '<li><strong>'.esc_html($item['title']).'</strong> — <a href="'.esc_url($item['url']).'">Télécharger</a> <span class="ouinpo-badge">'.esc_html($item['date']).'</span></li>';
+                                    echo '<li><strong>'.esc_html($item['title']).'</strong> — <a href="'.esc_url($item['url']).'">Télécharger</a> <span class="ouinpo-badge">'.esc_html($item['date']).'</span>'.$item['late_badge'].'</li>';
 
                                 }
 
@@ -2643,6 +2469,16 @@ class Ouinpo_Submissions_Plugin {
 
 
 
+    public function protect_archived_submission($caps, $cap, $user_id, $args) {
+        if (!in_array($cap, array('edit_post', 'delete_post'), true) || empty($args[0])) return $caps;
+        $post = get_post($args[0]);
+        if ($post && $post->post_type === 'attachment' && $post->post_parent) $post = get_post($post->post_parent);
+        if ($post && $post->post_type === self::CPT_SUBMISSION
+            && $this->assignment_archived((int) get_post_meta($post->ID, self::META_ASSIGNMENT, true))
+            && !ouinpo_submissions_user_can_manage($user_id)) return array('do_not_allow');
+        return $caps;
+    }
+
     public function limit_media_library_for_students($args) {
 
         $u = wp_get_current_user();
@@ -2687,10 +2523,15 @@ class Ouinpo_Submissions_Plugin {
 
             if ($parent && $parent->post_type === self::CPT_SUBMISSION) {
 
-                $allowed = ( (int)$parent->post_author === (int)$current->ID ) || ouinpo_submissions_user_can_manage((int) $current->ID);
+                $allowed = $this->submission_has_file($parent)
+                    && (int) get_post_meta($parent->ID, self::META_SUB_ATTACHMENT, true) === $att_id
+                    && (((int)$parent->post_author === (int)$current->ID) || ouinpo_submissions_user_can_manage((int) $current->ID));
 
             } else {
 
+                if ($parent && $parent->post_type === self::CPT_ASSIGNMENT) {
+                    $allowed = $this->assignment_download_allowed((int) $parent->ID, $att_id, (int) $current->ID);
+                }
                 $res_post = ($parent && $parent->post_type===self::CPT_RESOURCE) ? $parent : null;
 
                 if ($res_post) {
@@ -3065,6 +2906,7 @@ class Ouinpo_Submissions_Plugin {
             if ($k === 'title') {
 
                 $new['ouinpo_file'] = 'Fichier envoyé';
+                $new['ouinpo_assignment'] = 'Devoir';
 
             }
 
@@ -3077,6 +2919,17 @@ class Ouinpo_Submissions_Plugin {
 
 
     public function render_submission_columns($column, $post_id){
+
+        if ($column === 'ouinpo_assignment') {
+            $id = (int) get_post_meta($post_id, self::META_ASSIGNMENT, true);
+            echo $id ? '<a href="'.esc_url($this->assignment_url($id)).'">'.esc_html(get_the_title($id)).'</a>' : 'Dépôt libre';
+            $due = $this->assignment_due_at($id);
+            if ($due && $this->submission_has_file(get_post($post_id))) {
+                $att = (int) get_post_meta($post_id, self::META_SUB_ATTACHMENT, true);
+                echo $this->submission_late_badge($due, $this->submission_file_time($post_id, $att));
+            }
+            return;
+        }
 
         if ($column !== 'ouinpo_file') return;
 

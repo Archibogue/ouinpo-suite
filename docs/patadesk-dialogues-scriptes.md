@@ -60,6 +60,14 @@ Les variantes d’intervention de S1-07 sont explicitement fictives. Pour les se
 
 Importer les fichiers choisis dans l’administration, vérifier leurs ressources, puis publier et affecter explicitement. Les JSON contiennent des attendus privés et ne doivent pas être distribués aux élèves. Aucune base WordPress ni aucun scénario installé n’est modifié par le générateur.
 
+### Import, publication et affectation en nombre
+
+Dans « Mes scénarios », sélectionner plusieurs fichiers JSON (100 au maximum, 1 Mo par fichier), puis cliquer sur « Importer en brouillons ». Chaque fichier est contrôlé séparément ; le catalogue n’est pas importable. Les scénarios importés sont automatiquement cochés. Le bilan affiche les réussites et les erreurs ; relancer l’import avec la même sélection ne recrée pas les fichiers déjà importés avec succès.
+
+Cocher les scénarios à traiter, puis choisir « Publier la sélection ». La sélection est conservée pour l’affectation. Afficher les destinataires, cocher une ou plusieurs classes, sous-groupes ou élèves, puis choisir « Affecter la sélection ». « Publier et affecter la sélection » réalise les deux opérations. Les destinataires cochés sont conservés entre les recherches ; « Vider les destinataires » les retire tous.
+
+Ces affectations créent un entraînement libre. Les évaluations avec dates, barème et limites de tentatives restent configurables depuis chaque scénario. Les droits serveur existants s’appliquent à chaque opération. Les traitements réussis sont conservés si une autre opération échoue ; les scénarios en échec restent sélectionnés pour une reprise. Un scénario modifié ailleurs exige de recharger la liste avant publication ou affectation. Les anciennes tentatives restent intactes.
+
 Les anciens snapshots scriptés continuent de fournir leurs réponses écrites. Les snapshots IA sans texte de réponse ne sont pas convertis à partir de leurs fiches privées : ils signalent la réponse manquante. Leur historique et leurs brouillons restent conservés ; créer une nouvelle tentative sur un import v4 pour poursuivre avec le nouveau parcours. Ne pas réinitialiser les copies existantes pour les migrer.
 
 ## Vérifications

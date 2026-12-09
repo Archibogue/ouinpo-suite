@@ -1,5 +1,10 @@
 (function () {
-  const sel = (s, el = document) => el.querySelector(s);
+  const sel = (s, el = document) => el.querySelector(s);
+  function patadeskContext() {
+    const desk = document.querySelector('[data-segfault-attempt]');
+    if (!desk || !desk.dataset.segfaultTicket) return {};
+    return { patadesk: { attempt_id: Number(desk.dataset.segfaultAttempt), ticket_id: desk.dataset.segfaultTicket } };
+  }
 
   // Échappe le HTML pour afficher du texte brut (code, etc.)
   function sfEscapeHtml(str) {
@@ -192,7 +197,8 @@
             message: q,
             session: usePublicChat ? '' : session,
             consent: usePublicChat ? false : !!(consentEl && consentEl.checked),
-            page: window.location.href
+            page: window.location.href,
+            ...(!usePublicChat ? patadeskContext() : {})
           }),
         });
 

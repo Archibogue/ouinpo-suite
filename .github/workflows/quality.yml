@@ -79,6 +79,17 @@ jobs:
           php tools/check-ticket-pedagogy.php
           php tools/check-ticket-assessment.php
 
+      - name: Setup Node for PataDesk admin checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: SQL Lab SQLite WASM engine
+        run: node tools/check-sql-engine.cjs
+
+      - name: PataDesk bulk import, publication and assignment
+        run: node tools/check-ticket-bulk.mjs
+
       - name: Distribution smoke test
         shell: pwsh
         run: ./scripts/test-dist.ps1

@@ -87,6 +87,7 @@ PROMPT,$context);
             $repo = new AttemptRepository(); $a=$repo->get($id,true);
             PermissionService::require(PermissionService::view($a));
             $states=$repo->states($id); $events=[]; $after=0;
+            AttemptMarkdown::requireCompleted($a, $states);
             do { $page=(new EventRepository())->listing($id,$after); foreach ($page as $e) { $events[]=$e; $after=(int)$e['id']; } } while(count($page)===500);
             return [['filename'=>'patadesk-tentative-'.($a['number'] ?? $id).'.md','markdown'=>AttemptMarkdown::render($a,$states,$events)],self::context($a,$states,$events),Assessment::aid($a,'ai_advice')];
         });
